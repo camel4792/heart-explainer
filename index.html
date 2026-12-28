@@ -221,6 +221,7 @@ main#main{padding-top:calc(env(safe-area-inset-top,0px) + 32px);padding-bottom:m
 header{position:fixed;z-index:6;top:0;left:0;right:0;width:100%;box-sizing:border-box;margin:0;background-color:var(--bg);padding:calc(env(safe-area-inset-top,0px) + 6px) 14px 6px}
 main#main{padding-top:calc(env(safe-area-inset-top,0px) + 58px)}
 }
+@media(max-width:999px){.box{touch-action:none}}
 </style></head><body>
 <main id="main">
 <header><nav id="tabs" aria-label="Condition"></nav><div class="seg" id="mode" role="group" aria-label="View"><button type="button" data-v="0">Patient<i> mode</i></button><button type="button" data-v="1">Physician<i> mode</i></button></div><button id="pick" type="button" aria-haspopup="dialog"><span id="pkn"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button></header>
@@ -768,6 +769,13 @@ let sy=null;sheet_.onclick=e=>{if(e.target===sheet_)shut();};
 $('grab').onpointerdown=e=>{if(e.target.closest('button'))return;sy=e.clientY;$('grab').setPointerCapture(e.pointerId);};
 $('grab').onpointermove=e=>{if(sy!=null)sheet_.style.transform=`translateY(${Math.max(0,e.clientY-sy)}px)`;};
 $('grab').onpointerup=$('grab').onpointercancel=e=>{if(sy==null)return;const d=e.clientY-sy;sy=null;if(d>60)shut();else sheet_.style.transform='';};
+/* on the picture: swipe left or right for the next or last step, pull down for the topics, pull up for the options (down again puts them away) */
+{const bx=plate.parentNode,W=$('world'),can=d=>isProc()?ch+d>=0&&ch+d<chapters().length:st+d>=0&&st+d<TALES[tale][1].length;canY=dy=>dy>0||ex&&!opt;let s0=null;
+ const back=()=>{W.style.transition=RM?'':'transform .2s ease-out';place();setTimeout(()=>{W.style.transition='';},220);};
+ bx.addEventListener('pointerdown',e=>{if(!e.isPrimary||s0){if(s0){s0=null;back();}return;}if(e.pointerType==='mouse'||pen||Z>1||shOn||e.target.closest('#shelf'))return;s0={x:e.clientX,y:e.clientY,t:e.timeStamp,id:e.pointerId,on:0};},true);
+ bx.addEventListener('pointermove',e=>{if(!s0||e.pointerId!==s0.id)return;const dx=e.clientX-s0.x,dy=e.clientY-s0.y;if(!s0.on){if(Math.max(Math.abs(dx),Math.abs(dy))<10)return;s0.on=Math.abs(dx)>=Math.abs(dy)?'x':'y';}if(!RM)W.style.transform=s0.on==='x'?`translate(${dx*(can(dx<0?1:-1)?.3:.08)}px,0)`:`translate(0,${dy*(canY(dy)?.2:.05)}px)`;});
+ bx.addEventListener('pointerup',e=>{if(!s0||e.pointerId!==s0.id)return;const q=s0,dx=e.clientX-q.x,dy=e.clientY-q.y,ms=Math.max(1,e.timeStamp-q.t),far=(a,b)=>Math.abs(a)>1.5*Math.abs(b)&&(Math.abs(a)>45||Math.abs(a)>24&&Math.abs(a)/ms>.35);s0=null;if(!q.on)return;back();const d=dx<0?1:-1;if(q.on==='x'){if(far(dx,dy)&&can(d))step(d);}else if(far(dy,dx)&&canY(dy)){if(dy<0||opt&&ex){opt=dy<0;show(true);}else opens(false);}});
+ bx.addEventListener('pointercancel',()=>{if(s0){s0=null;back();}});}
 const mark=()=>history.replaceState(null,'','#'+(ex?'explain-':'')+tale);
 function reset(){st=0;if(shOn)shelfSet(false);grp=0;U.cs='body';U.rs='body';U.stg=tale==='ecmo'?'drain':tale==='cabg'?'dz':tale==='crt'?'lb':tale==='lvad'?'pump':'body';U.cv='both';U.side='L';U.drain=0;ch=0;auto=CC[tale]?0:1;chT=0;opt=false;XR=0;XV=0;shockT=null;J=0;CAM=0;big=false;Z=1;place();wipe();}
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b&&b.id==='favd'){opens(true);return;}if(b){tale=b.dataset.v;reset();mark();show();}};
