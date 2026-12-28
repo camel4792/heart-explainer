@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Heart Explainer</title>
+<meta name="description" content="Animated heart pictures for explaining conditions and procedures.">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/192.png"><link rel="apple-touch-icon" href="icons/180.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Heart"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#14161c" media="(prefers-color-scheme:dark)">
+<style>
+@font-face{font-family:'Atkinson Hyperlegible';font-weight:400;font-display:swap;src:url(fonts/a400.woff2) format('woff2')}
+@font-face{font-family:'Atkinson Hyperlegible';font-weight:700;font-display:swap;src:url(fonts/a700.woff2) format('woff2')}
+
+/* IDEA one painted atlas plate that beats; one thought at a time
+   COLOUR plate paper, ink, blood red; LAYOUT plate left, sentence right; phone: tabs, plate, sentence */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14161c);--ink:light-dark(#1c1a1a,#f1eeea);--mut:light-dark(#5d5855,#b5afa9);--line:light-dark(#ddd6cc,#3a3c45);--acc:light-dark(#b3212b,#ff7a7d);--on:light-dark(#fff,#14161c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 'Atkinson Hyperlegible',system-ui,sans-serif;overflow-x:clip}
+main{max-width:1180px;margin:0 auto;padding:18px max(4vw,16px) 28px;display:grid;gap:18px 48px;grid-template-areas:"tabs" "plate" "say"}
+header{grid-area:tabs;display:flex;flex-wrap:wrap;gap:10px 20px;justify-content:space-between;align-items:center}
+nav{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;font-weight:700;cursor:pointer;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--ink);min-height:46px;padding:8px 18px}
+button:hover{border-color:var(--ink)}
+nav button[aria-current=page],.seg button[aria-pressed=true],.tools button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.plate{grid-area:plate;position:relative;margin:0 auto;width:min(100%,calc((100svh - 110px)*.84));min-width:min(100%,300px);aspect-ratio:1000/1190;border-radius:20px;overflow:hidden;background:radial-gradient(90% 80% at 45% 42%,#fbf8f2,#ece4d6)}
+#world{position:absolute;inset:0;transform-origin:0 0}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+#ink{touch-action:none;cursor:crosshair;pointer-events:none}
+#ink.on{pointer-events:auto}
+.plate.pan{cursor:grab;touch-action:none}
+.lab{position:absolute;transform:translate(-50%,-50%);color:#231a18;font-weight:700;font-size:clamp(13px,1.35vw,17px);line-height:1.15;text-align:center;white-space:nowrap;background:rgba(255,252,246,.86);padding:3px 9px;border-radius:9px;pointer-events:none}
+.say{grid-area:say;align-self:center}
+h1{font-size:clamp(30px,3.6vw,46px);line-height:1.08;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.say p{font-size:clamp(19px,1.8vw,23px);margin:0;max-width:30em;min-height:4.5em}
+.go{display:flex;align-items:center;gap:10px;margin-top:22px;flex-wrap:wrap}
+#next{background:var(--acc);border-color:var(--acc);color:var(--on);padding-inline:28px}
+.go button:disabled{opacity:.35;cursor:default}
+.count{color:var(--mut);margin-left:6px}
+.sm{margin-top:18px;display:flex;gap:8px}
+.sm button{font-size:15px;min-height:44px;padding:4px 14px;color:var(--mut)}
+.efb{margin:20px 0 0}
+.efb b{font-size:52px;line-height:1;color:var(--acc)}
+.efb div{display:flex;gap:5px;margin-top:10px}
+.efb svg{width:28px;height:36px}
+.efb small{display:block;font-size:16px;color:var(--mut);margin-top:6px}
+@media(min-width:760px){main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"tabs tabs" "plate say";padding-bottom:16px}}
+
+main{max-width:1360px}
+nav button{font-size:16px;padding:8px 14px;min-height:44px;flex:none}
+nav{gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:3px;margin:-3px}
+header{flex-wrap:wrap}
+@media(min-width:1000px){header{display:contents}nav{grid-area:nav;flex-direction:column;align-items:stretch;align-self:start}nav button{text-align:left;border-color:transparent;border-radius:12px}#mode{grid-area:mode;justify-self:start;align-self:start}#panel h1{display:none}
+main#main{grid-template-columns:176px minmax(0,1.45fr) minmax(0,1fr);grid-template-areas:"nav plate mode" "nav plate say";grid-template-rows:auto 1fr;column-gap:32px;padding-top:16px}#main .plate{width:min(100%,calc((100svh - 34px)*.84))}}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+#mode{border:1.5px solid var(--line);border-radius:999px;padding:3px;gap:0}
+#mode button{border:0;min-height:44px;font-size:16px;padding:4px 13px}
+#panel{display:grid;gap:20px;align-self:start}
+#panel h1{margin:0}
+.f>span{display:block;font-weight:700;margin-bottom:8px}
+.f>span b{color:var(--acc);margin-left:8px}
+.f button,.tools button{font-size:16px;min-height:44px;padding:4px 16px}
+input[type=range]{width:100%;height:36px;margin:0;accent-color:var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.act{background:var(--acc);border-color:var(--acc);color:var(--on)}
+button:disabled{opacity:.35;cursor:default}
+.tools{border-top:1px solid var(--line);padding-top:16px}
+.wide{grid-area:say}
+@media(min-width:760px){main.ex{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}.ex .plate{width:min(100%,calc((100svh - 104px)*.84))}}
+
+[hidden]{display:none!important}
+#player{grid-area:player;display:flex;align-items:center;gap:8px}
+#player button{width:50px;height:50px;padding:0;flex:none;display:grid;place-items:center;border-radius:50%}
+#player svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#player button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#play{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.cht{flex:1;min-width:0;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;padding-left:4px}
+.cht b{font-size:18px;line-height:1.15;grid-column:1/-1}.cht span{font-size:14px;color:var(--mut);white-space:nowrap}
+#bars{display:flex;gap:4px}#bars i{flex:1;height:5px;border-radius:3px;background:var(--line)}#bars .d{background:var(--ink)}#bars .c{background:var(--acc)}
+@media(min-width:1000px){.optb{display:none}main#main.proc{grid-template-areas:"nav plate mode" "nav plate say" "nav player say";grid-template-rows:auto 1fr auto}main#main.proc .plate{width:min(100%,calc((100svh - 104px)*.84))}main#main.proc #player{padding-top:12px}}
+.box{grid-area:plate;min-height:0}
+#pick,.gt{display:none}
+#mode i{font-style:normal}
+nav h2{font-size:14px;margin:8px 12px 2px;color:var(--mut)}
+#see{margin-top:14px}
+@media(min-width:1000px){nav{gap:1px;max-height:calc(100svh - 32px);overflow-y:auto}#main nav button{min-height:36px;padding:4px 12px;font-size:15px;line-height:1.2}main#main{grid-template-columns:200px minmax(0,1.45fr) minmax(0,1fr)}}
+.sm{margin:0;display:flex;gap:8px;flex-basis:100%}
+.tools svg,.sm svg{display:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.f input[type=range]{display:block}
+@media(max-width:999px){
+html,body{height:100%}
+main#main{height:100vh;height:100dvh;display:flex;flex-direction:column;gap:8px;max-width:760px;padding:max(8px,env(safe-area-inset-top,0px)) 0 max(8px,env(safe-area-inset-bottom,0px))}
+header{display:flex;flex-wrap:nowrap;gap:8px;padding:0 12px}
+nav{display:none}
+#pick{display:block;flex:1;min-width:0;font:inherit;font-weight:700;font-size:17px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 8px}
+#mode{flex:none;flex-wrap:nowrap}
+#mode button{min-height:38px;padding:2px 11px;font-size:15px}
+.box{flex:1 1 0;min-height:200px;container-type:size;display:grid;place-items:center;background:radial-gradient(90% 80% at 45% 42%,#fbf8f2,#ece4d6)}
+#main .plate{width:min(100cqw,84.03cqh);min-width:0;border-radius:0;background:none;margin:0;touch-action:none}
+.lab{font-size:13px;padding:2px 7px}
+.say,.wide{flex:none;align-self:stretch;padding:0 14px}
+#player{padding:0 14px}
+.proc:not(.opt) .gt,#main.proc:not(.opt) .grp.on{display:none}
+#main .tools .optb{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:0 12px}#main .optb span{position:static;width:auto;height:auto;clip-path:none;overflow:visible}
+.optb[aria-expanded=true]{border-color:var(--ink)}
+.say h1{font-size:24px;margin:0 0 4px}
+.say p{font-size:17px;line-height:1.38;min-height:4.1em;max-width:none}
+.go{margin-top:8px;flex-wrap:nowrap;gap:8px}
+.go>button{min-height:46px;padding:6px 18px}
+#next{flex:1}
+.say #see{margin:4px 0 0;min-height:40px;padding:4px 14px;font-size:16px}
+.count{margin:0;white-space:nowrap;font-size:15px}
+.sm{flex-basis:auto;gap:6px}
+.sm button{width:46px;min-height:46px;padding:0;display:grid;place-items:center}
+.sm svg,.tools svg{display:block}
+.sm span,.tools span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.efb{margin:6px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:0 10px}
+.efb b{font-size:28px}.efb div{margin:0;gap:2px}.efb svg{width:17px;height:22px}.efb small{margin:0;font-size:13px;flex-basis:100%}
+#mode i{display:none}
+#panel{gap:8px;align-self:stretch;width:100%}
+#panel h1,#panel .efb,.grp{display:none}
+#panel .grp.on{display:block;min-height:46px}
+.grp>span{display:none}
+.gt{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px;border-bottom:1px solid var(--line)}
+.gt button{flex:1 0 auto;border:0;border-bottom:3px solid transparent;border-radius:0;padding:2px 9px 5px;min-height:46px;font-size:15px;line-height:1.15;color:var(--mut)}
+.gt button[aria-pressed=true]{color:var(--ink);border-color:var(--acc)}
+.gt small{display:block;font-size:13px;font-weight:400;color:var(--acc)}
+.grp .seg,.grp .row{flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:none}
+.grp button{flex:1 0 auto;padding:4px 10px}
+.seg:has(button:nth-child(5)) button{padding:4px 7px;font-size:15px}
+#wait{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);margin:0;padding:8px 14px;border-radius:99px;background:#fffdf8;color:#1d1a1b;font-size:15px;white-space:nowrap;z-index:5}#wait[hidden]{display:none}
+.tools{order:9;flex-wrap:nowrap;gap:4px;border:0;padding:0}
+.tools button{flex:1;padding:0;min-height:44px;display:grid;place-items:center;border-radius:12px;position:relative}
+}
+@media(max-width:999px) and (orientation:landscape) and (max-height:560px){
+main#main{display:grid;max-width:none;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-areas:"plate tabs" "plate player" "plate say";grid-template-rows:auto auto minmax(0,1fr)}
+#panel{align-content:start}
+header{grid-area:tabs}.say,.wide{overflow-y:auto;align-self:start;max-height:100%}
+}
+</style></head><body>
+<main id="main">
+<header><select id="pick" aria-label="Choose a topic"></select><nav id="tabs" aria-label="Condition"></nav><div class="seg" id="mode" role="group" aria-label="View"><button type="button" data-v="0">Patient<i> mode</i></button><button type="button" data-v="1">Physician<i> mode</i></button></div></header>
+<div class="box"><div class="plate" id="plate"><div id="world"><canvas id="c" width="1000" height="1190" role="img" aria-label="Painted heart, beating"></canvas><div id="labs"></div><canvas id="ink" width="1000" height="1190"></canvas></div><p id="wait" role="status" hidden></p></div></div>
+<div id="player" role="group" aria-label="Procedure player" hidden><button id="prev" type="button" aria-label="Previous step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="play" type="button"></button><button id="fwd" type="button" aria-label="Next step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><div class="cht"><b id="chn" aria-live="polite"></b><div id="bars" aria-hidden="true"></div><span id="chc"></span></div></div>
+<section class="say" id="story"><div aria-live="polite"><h1 id="h"></h1><p id="p"></p></div><div class="efb" id="ef" hidden></div><button id="see" type="button" hidden>See how it’s done</button>
+<div class="go"><button id="back" type="button">Back</button><button id="next" type="button">Next</button><span class="count" id="n"></span><span class="sm"><button id="lb" type="button">Hide labels</button><button id="pp" type="button">Pause</button></span></div></section>
+<section class="wide" id="panel" hidden></section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i);
+const RA=['Right atrium',-.98,.78],LA=['Left atrium',.80,.95],RV=['Right ventricle',-.2,-.55],LV=['Left ventricle',.92,-.72],AP=['Left atrial appendage',1.40,1.72],PM=['Natural pacemaker',-1.15,1.42];
+const LUNG=['To the lungs',1.35,2.08],BODY=['To the body',1.15,2.42],BR=['Brain',1.47,1.93];
+const LAD=['LAD',.62,-.62],LCX=['Circumflex',1.2,.62],RCA=['Right coronary',-.98,.55];
+const AV=['Aortic valve',.02,.02,.09,.52],AVs=['Stiff aortic valve',.02,.02,.09,.52],AVt=['New valve',.02,.02,.09,.52],MVv=['Infected growth',.95,-.35,.74,.36];
+const at=(px,py)=>{const x=(px/250-1.95)/.987227;return[x,(2.78+x*.019072-py/250)/.992809];};
+const MVn=['Mitral valve',1.12,-.42,.78,.30],MVf=['Leaky mitral valve',1.12,-.42,.84,.42],CLIPl=['Clip',1.12,-.42,.79,.24],SEP=['Thick wall',.05,-1.05,.45,-.45],GEN=['Pacemaker',...at(100,268)],JCT=['Signal blocked',-.42,.02];
+const TALES0={
+healthy:['Healthy heart',[
+ {h:'Your heart has four chambers',p:'The two on top collect blood. The two on the bottom pump it out.',l:[RA,LA,RV,LV]},
+ {h:'Blood moves in one direction',p:'The right side sends blood to the lungs for oxygen. The left side sends it out to the body.',l:[LUNG,BODY],flow:1},
+ {h:'A spark starts every beat',p:'It spreads across the top chambers first, then the bottom. That keeps the beat steady.',l:[PM],spark:1}]],
+afib:['AFib',[
+ {h:'A normal beat is steady',p:'One spark tells the top chambers to squeeze, then the bottom chambers.',l:[PM],spark:1},
+ {h:'In AFib, the top chambers quiver',p:'Many sparks fire at once. The top chambers can’t squeeze well, and the heartbeat becomes uneven.',l:[RA,LA],af:1},
+ {h:'Blood can sit still and clot',p:'This small pouch is called the left atrial appendage. When the heart quivers, a clot can form inside it.',l:[AP],af:1,clot:1},
+ {h:'A clot can cause a stroke',p:'If the clot breaks loose, it can travel out of the heart and block blood flow to the brain.',l:[BR],af:1,emb:'laa',loop:1},
+ {h:'Blood thinners help prevent clots',p:'They don’t stop the AFib. They make it much harder for a clot to form, which lowers the risk of stroke.',l:[AP],af:1,thin:1},
+ {h:'A Watchman closes the pouch',p:'This small device seals off the appendage, so a clot inside can’t get out. It’s an option for some people who can’t stay on blood thinners.',see:'laao',l:[['Watchman',1.02,.80]],af:1,dev:1}]],
+flutter:['Atrial flutter',[
+ {h:'A signal gets caught in a loop',p:'In atrial flutter, one signal keeps circling the right top chamber, about 300 times a minute.',l:[RA,['Looping signal',-.42,1.52]],flut:4},
+ {h:'The heart can beat too fast',p:'Only some of the signals get through to the bottom chambers. You may feel a racing heart, tiredness, or shortness of breath.',l:[RA,RV,LV],flut:2},
+ {h:'It can raise the risk of stroke',p:'As in AFib, clots can form in the top chambers. Many people need a blood thinner.',l:[AP],flut:4,clot:1},
+ {h:'Ablation can break the loop',p:'A doctor makes a small line of scar across the path, so the signal can’t keep circling. For the most common type, this works very well.',l:[['Ablation line',-.52,-.02,-.93,.27]],spark:1,line:1}]],
+block:['Heart block',[
+ {h:'A signal tells the heart to beat',p:'It starts in the top chambers, passes through the middle of the heart, and reaches the bottom chambers.',l:[PM],hb:0},
+ {h:'In heart block, the signal gets stuck',p:'Some or all of the signals don’t reach the bottom chambers. They beat too slowly, so you may feel tired, dizzy, or faint.',l:[JCT],hb:2},
+ {h:'A pacemaker keeps the beat steady',p:'Thin wires sense when the heart needs help. The pacemaker sends a tiny signal you usually can’t feel.',l:[GEN],hb:2,pace:2},
+ {h:'The pacemaker sits under the skin',p:'It’s usually placed near the collarbone. The battery often lasts around ten years, and your care team checks it regularly.',l:[GEN],hb:2,pace:2}]],
+coronary:['Coronary disease',[
+ {h:'Your heart has its own blood supply',p:'The coronary arteries run over the surface of the heart and feed the heart muscle.',l:[['Coronary arteries',.95,-1.0]],base:'x'},
+ {h:'Plaque can build up inside',p:'Over many years, cholesterol and other material can collect in the artery wall and narrow the path for blood.',l:[],base:'x',lens:'a',grow:[0,55]},
+ {h:'A tight artery limits blood flow',p:'At rest, there may be enough. With activity, the heart needs more than it can get. That can cause chest pressure or shortness of breath, called angina.',l:[],base:'x',lens:'a',narrow:80,ex:1},
+ {h:'A heart attack happens suddenly',p:'Plaque can crack open, and a clot can block the artery. The muscle beyond it starts to be damaged. This is an emergency: call 911.',l:[],base:'x',lens:'a',narrow:55,clotc:2},
+ {h:'A stent holds the artery open',p:'This small metal mesh is placed through a thin tube, usually from the wrist or leg. It opens the artery so blood can flow again.',see:'pci',l:[],base:'x',lens:'a',narrow:55,stent:1},
+ {h:'Medicines protect all your arteries',p:'A stent fixes one spot. Medicines, not smoking, and staying active help protect the rest.',l:[['Coronary arteries',.95,-1.0]],base:'x'}]],
+aortic:['Aortic stenosis',[
+ {h:'The aortic valve is the way out',p:'It opens with every beat to let blood leave the heart, then closes so blood can’t fall back.',l:[AV],base:'v',av:0,lens:'e',jet:1},
+ {h:'The valve can become stiff',p:'Over time, calcium can build up on the valve. It can’t open all the way, so less blood gets through.',l:[AVs],base:'b',av:3,lens:'e',jet:1},
+ {h:'The heart has to push harder',p:'The muscle gets thicker over time. You may notice shortness of breath, chest pressure, or feeling lightheaded, especially with activity.',l:[AVs,LV],base:'b',av:3,jet:1},
+ {h:'TAVR puts in a new valve',p:'The new valve travels through a blood vessel, usually from the leg, and opens inside the old one. It doesn’t need open-heart surgery.',see:'tavrp',l:[AVt],base:'b',av:'t',lens:'e',jet:1}]],
+mitral:['MR',[
+ {h:'The mitral valve is a one-way door',p:'It lets blood into the main pumping chamber, then closes tightly when the heart squeezes.',l:[MVn],base:'v'},
+ {h:'A loose flap lets blood leak back',p:'When part of the valve doesn’t close, some blood goes backward with each beat.',l:[MVf],base:'v',mv:'f',mleak:1},
+ {h:'The heart has to work harder',p:'Over time, the heart can stretch. You may feel short of breath or tired, or have a fluttering heartbeat.',l:[LA,LV],base:'v',mv:'f',mleak:1},
+ {h:'A clip can hold the flaps together',p:'It’s placed through a vein in the leg, without open-heart surgery. Many people have surgery to repair the valve instead. Your team can help you choose.',see:'teer',l:[CLIPl],base:'v',mv:'k',mleak:.22}]],
+endo:['Endocarditis',[
+ {h:'Germs can infect a heart valve',p:'Germs in the bloodstream can stick to a valve and grow into a clump, called a vegetation.',l:[MVv],base:'v',veg:'w'},
+ {h:'The valve can start to leak',p:'The infection can damage the valve, so blood leaks backward with each beat.',l:[['Leak',1.3,.62]],base:'v',veg:'w',leak:1},
+ {h:'Pieces can break off',p:'A piece can travel to the brain or other parts of the body and block blood flow.',l:[BR],base:'v',veg:'w',emb:'mitral',loop:1},
+ {h:'Treatment takes time',p:'Strong antibiotics are given through a vein, usually for several weeks. Some people also need surgery to repair or replace the valve.',l:[MVv],base:'v',veg:'w'}]],
+hcm:['Thick heart muscle',[
+ {h:'The heart muscle is too thick',p:'This is called hypertrophic cardiomyopathy, or HCM. It often runs in families.',l:[SEP],base:'o'},
+ {h:'The thick wall can block the way out',p:'When the heart squeezes, the path to the body gets narrow. You may have chest pain, shortness of breath, or feel faint, especially with activity.',l:[['Narrow path',-.62,.32,.40,.13]],base:'o',jet:.35},
+ {h:'Treatment can open the path',p:'Medicines help many people. If they aren’t enough, a procedure can thin the thick area so blood gets out more easily.',l:[['Thinned area',-.05,-1.05,.40,-.18]],base:'o',my:1,jet:.9},
+ {h:'Your family should know',p:'Parents, brothers, sisters, and children may need to be checked. Some people with HCM also need a small device that protects against dangerous heart rhythms.',l:[SEP],base:'o'}]],
+aorta:['Aortic aneurysm',[
+ {h:'The aorta carries blood to the body',p:'It’s the largest artery, and it curves up and out of the heart.',l:[['Aorta',.62,2.42]],base:'x'},
+ {h:'An aneurysm is a wide, weak area',p:'Many people have no symptoms. It’s often found on a scan done for another reason.',l:[['Aneurysm',-1.02,1.72,-.52,1.45]],base:'x',ao:'z'},
+ {h:'If it grows, it could tear',p:'Good blood pressure control and regular scans lower the risk. Sudden, severe chest or back pain is an emergency: call 911.',l:[['Aneurysm',-1.02,1.72,-.52,1.45]],base:'x',ao:'z'},
+ {h:'Surgery can replace the weak part',p:'When it’s large or growing fast, a surgeon can replace that section with a strong fabric tube.',l:[['Fabric graft',-1.02,1.72,-.50,1.35]],base:'x',ao:'gr'}]],
+fluid:['Fluid around heart',[
+ {h:'The heart sits in a thin sac',p:'Normally, there’s only a little fluid in the sac, so the heart can move smoothly.',l:[LV,RV]},
+ {h:'Extra fluid can build up',p:'This is called a pericardial effusion. Causes include infection, inflammation, cancer, kidney disease, and heart surgery.',l:[['Fluid',.05,-1.52]],pe:1},
+ {h:'Too much fluid squeezes the heart',p:'Then the heart can’t fill well. You may feel short of breath, lightheaded, or faint. Get medical help right away.',l:[['Fluid',.05,-1.52]],pe:1,ex:1},
+ {h:'A small tube can drain the fluid',p:'A doctor numbs the skin, then uses ultrasound to guide a needle and a thin tube into the sac.',l:[['Drain',-1.05,-1.25]],pe:1,drain:1}]],
+pci:['Stent procedure',[
+ {h:'A stent opens a tight artery',p:'It’s often done right after an angiogram, through the same small tube in your wrist or groin.',proc:'pci',acc:'r',j0:0,j1:2,loop:1},
+ {h:'A thin wire crosses the tight spot',p:'The wire is very thin and flexible. It acts like a rail for the next steps.',proc:'pci',acc:'r',j0:2,j1:3,loop:1},
+ {h:'A tiny balloon opens the stent',p:'The balloon presses the plaque aside and opens the metal mesh. You may feel chest pressure for a short time. Tell the team if you do.',proc:'pci',acc:'r',j0:3,j1:5,loop:1},
+ {h:'The stent stays. The balloon comes out.',p:'Blood can flow through the open artery again.',proc:'pci',acc:'r',j0:5,j1:6},
+ {h:'X-ray confirms the artery is open',p:'The team takes one more set of pictures with dye before finishing.',proc:'pci',acc:'r',j0:6,j1:6,xr:1},
+ {h:'Your medicines protect the stent',p:'They keep clots from forming in it. Don’t stop them unless your heart doctor says it’s safe. Ask about your own risks from the procedure.',proc:'pci',acc:'r',j0:6,j1:6}]],
+tavrp:['TAVR procedure',[
+ {h:'A new valve, without open surgery',p:'It’s folded onto a thin tube that usually goes in through an artery at the top of your leg.',proc:'tavr',acc:'f',j0:0,j1:1,loop:1},
+ {h:'It’s guided up to your heart',p:'The team watches on X-ray and lines the new valve up inside the old one.',proc:'tavr',acc:'f',j0:1,j1:2,loop:1},
+ {h:'The new valve opens',p:'It pushes the old valve aside and starts working right away. The heart may be paced fast for a few seconds to hold it still.',proc:'tavr',acc:'f',j0:2,j1:4,loop:1},
+ {h:'The tube comes out',p:'The new valve stays in place. Many people go home in a day or two.',proc:'tavr',acc:'f',j0:4,j1:5},
+ {h:'Know the risks and follow-up',p:'Risks include bleeding, stroke, a leak around the valve, and needing a pacemaker. You’ll have regular heart ultrasounds. Ask about your own risks.',proc:'tavr',acc:'f',j0:5,j1:5}]],
+laao:['Watchman procedure',[
+ {h:'It starts at a vein in your leg',p:'A thin tube goes up to the right side of your heart. You’ll have medicine to sleep or relax.',proc:'laao',acc:'f',j0:0,j1:1,loop:1},
+ {h:'It crosses to the left side',p:'The tube passes through a tiny opening made in the wall between the top chambers. The opening usually closes on its own.',proc:'laao',acc:'f',j0:1,j1:2,loop:1},
+ {h:'The device opens in the pouch',p:'It fits the opening of the appendage and seals it. The team checks it with ultrasound and X-ray.',proc:'laao',acc:'f',j0:2,j1:3,loop:1},
+ {h:'It stays there for life',p:'Heart tissue grows over it. You’ll need medicine to prevent clots while it heals, and a scan to check the seal.',proc:'laao',acc:'f',j0:3,j1:4},
+ {h:'Know the risks',p:'Serious problems are uncommon. They include bleeding, stroke, fluid around the heart, or the device moving. Ask about your own risks.',proc:'laao',acc:'f',j0:4,j1:4}]],
+teer:['Mitral valve clip',[
+ {h:'It starts at a vein in your leg',p:'You’ll be asleep. A thin tube goes up to your heart, so there’s no need to open the chest.',proc:'teer',acc:'f',j0:0,j1:1,loop:1},
+ {h:'It crosses to the leaky valve',p:'The tube passes through a tiny opening between the top chambers, then down to the mitral valve.',proc:'teer',acc:'f',j0:1,j1:2,loop:1},
+ {h:'The clip grabs both flaps',p:'It holds them together where the leak is. Blood still flows on each side. Some people need more than one clip.',proc:'teer',acc:'f',j0:2,j1:4,loop:1},
+ {h:'The leak gets smaller',p:'The tube comes out and the clip stays. Ask about your own risks, such as bleeding, stroke, or the clip coming loose.',proc:'teer',acc:'f',j0:4,j1:5}]],
+pvi:['AFib ablation',[
+ {h:'AFib often starts near these veins',p:'This is the back of the heart. Four veins bring blood from the lungs, and extra signals often come from them.',proc:'pvi',acc:'f',j0:3,j1:3},
+ {h:'Thin tubes go in at the leg',p:'They travel up a vein to the heart. You’ll have medicine to sleep or relax.',proc:'pvi',acc:'f',j0:0,j1:2,loop:1},
+ {h:'Small scars form a barrier',p:'Heat, cold, or quick electrical pulses make a ring of scar around the veins.',proc:'pvi',acc:'f',j0:3,j1:5,loop:1},
+ {h:'The extra signals can’t get out',p:'The heart can keep a steady beat. AFib can come back, and some people need a second treatment.',proc:'pvi',acc:'f',j0:6,j1:6},
+ {h:'Recovery and risks',p:'Skipped beats are common while you heal, and you’ll keep taking your blood thinner. Serious problems, like stroke, bleeding, or fluid around the heart, are uncommon. Ask about your own risks.',proc:'pvi',acc:'f',j0:6,j1:6}]],
+dccv:['Cardioversion',[
+ {h:'First a look, then a reset',p:'A TEE uses ultrasound to check your heart for clots. If it’s clear, a cardioversion can reset your heartbeat, often in the same visit.',proc:'dccv',acc:'f',j0:0,j1:0},
+ {h:'A thin probe goes down your throat',p:'Your throat is numbed and you’ll have medicine to relax or sleep. The probe sits in your food pipe, right behind the heart.',proc:'dccv',acc:'f',j0:0,j1:2,loop:1},
+ {h:'It looks for clots',p:'The probe gets a clear view of the pouch where clots tend to form. If there’s a clot, the shock is put off while blood thinners work.',proc:'dccv',acc:'f',j0:2,j1:3,loop:1},
+ {h:'Pads go on your chest',p:'The probe comes out. You’ll be asleep, so you shouldn’t feel the shock.',proc:'dccv',acc:'f',j0:3,j1:4,loop:1},
+ {h:'A quick shock resets the rhythm',p:'It’s timed to your heartbeat and takes less than a second. Some people need more than one.',proc:'dccv',acc:'f',j0:4,j1:5,loop:1},
+ {h:'The heart beats in rhythm again',p:'The top chambers can squeeze together. AFib can come back, so you may need medicine or an ablation later.',proc:'dccv',acc:'f',j0:5,j1:6},
+ {h:'Keep taking your blood thinner',p:'You’ll need it for at least 4 weeks, even if you feel well. A sore throat or sore skin is common. Serious problems, like a stroke or throat injury, are uncommon. Ask about your own risks.',proc:'dccv',acc:'f',j0:6,j1:6}]],
+tvp:['Temp pacemaker',[
+ {h:'When the heart beats too slowly',p:'A temporary pacemaker keeps your heartbeat steady until the cause is fixed or a permanent one is placed.',proc:'tvp',acc:'j',j0:0,j1:0},
+ {h:'A thin wire goes in through a vein',p:'It’s usually placed through the neck or the groin. The skin is numbed first.',proc:'tvp',acc:'j',j0:0,j1:2,loop:1},
+ {h:'It tells the heart when to beat',p:'The wire touches the inside of the lower right chamber. A small box outside your body sends the signals.',proc:'tvp',acc:'j',j0:2,j1:3},
+ {h:'What to expect',p:'You’ll stay in bed on a heart monitor so the wire doesn’t move. Risks include bleeding, infection, and fluid around the heart. Ask about your own risks.',proc:'tvp',acc:'j',j0:3,j1:3}]],
+ppm:['Pacemaker placement',[
+ {h:'It starts near your collarbone',p:'You’ll have numbing medicine and medicine to relax. Thin wires, called leads, go into a vein.',proc:'ppm',acc:'l',j0:0,j1:1,loop:1},
+ {h:'The leads go to the heart',p:'X-ray guides them into place. Many people have two leads, one in each chamber on the right side.',proc:'ppm',acc:'l',j0:1,j1:3,loop:1},
+ {h:'The pacemaker goes under the skin',p:'The leads connect to it, and the small cut is closed.',proc:'ppm',acc:'l',j0:3,j1:4,loop:1},
+ {h:'It keeps your heartbeat steady',p:'It sends a tiny signal only when your heart needs one. Most people don’t feel it.',proc:'ppm',acc:'l',j0:4,j1:5},
+ {h:'Healing and risks',p:'You may need to limit lifting and raising that arm for a few weeks. Risks include bleeding, infection, a lead moving, or a collapsed lung. Ask about your own risks.',proc:'ppm',acc:'l',j0:4,j1:4}]],
+iabp:['Balloon pump',[
+ {h:'A balloon can help a weak heart',p:'It’s used in the hospital for a short time. It usually goes in through an artery at the top of the leg.',proc:'iabp',acc:'f',j0:0,j1:1,loop:1},
+ {h:'It sits in the main artery',p:'The long, thin balloon rests in the aorta, just past the heart.',proc:'iabp',acc:'f',j0:1,j1:2,loop:1},
+ {h:'It fills and empties with each beat',p:'It fills while the heart rests, which sends more blood to the heart’s own arteries. It empties just before the heart squeezes, so the heart doesn’t work as hard.',proc:'iabp',acc:'f',j0:2,j1:3},
+ {h:'What to expect',p:'The care team watches closely in the intensive care unit. The leg has to stay straight. Risks include bleeding, infection, and poor blood flow to the leg.',proc:'iabp',acc:'f',j0:3,j1:3}]],
+imp:['Impella heart pump',[
+ {h:'A tiny pump on a thin tube',p:'It’s used in the hospital for a short time. It usually goes in through an artery at the top of the leg.',proc:'imp',acc:'f',j0:0,j1:1,loop:1},
+ {h:'It crosses the aortic valve',p:'One end sits inside the main pumping chamber. The other end sits in the aorta.',proc:'imp',acc:'f',j0:1,j1:2,loop:1},
+ {h:'It moves blood for the heart',p:'The pump pulls blood from the heart and sends it out to the body, so the heart can rest.',proc:'imp',acc:'f',j0:2,j1:3},
+ {h:'What to expect',p:'The care team watches closely in the intensive care unit. Risks include bleeding, damage to blood cells, stroke, and poor blood flow to the leg.',proc:'imp',acc:'f',j0:3,j1:3}]],
+ecmo:['ECMO',[
+ {h:'A machine can take over for a while',p:'ECMO does some of the work of the heart and lungs. It gives the body time while the team treats the cause.',proc:'ecmo',acc:'f',j0:0,j1:0},
+ {h:'Tubes go into large blood vessels',p:'One tube takes blood out of the body. Another brings it back.',proc:'ecmo',acc:'f',j0:0,j1:2,loop:1},
+ {h:'The machine adds oxygen',p:'A pump moves the blood through a filter that adds oxygen and takes out carbon dioxide. Then the blood goes back to the body.',proc:'ecmo',acc:'f',j0:2,j1:3},
+ {h:'What to expect',p:'This is for very serious illness, and care is in the intensive care unit. Risks include bleeding, clots, stroke, infection, and poor blood flow to the leg.',proc:'ecmo',acc:'f',j0:3,j1:3}]],
+cath:['Coronary angiogram',[
+ {h:'A test to see your heart’s arteries',p:'A thin, soft tube called a catheter goes through a blood vessel to your heart. You’ll get medicine to help you relax, and the skin is numbed.',proc:'cath',acc:'both',j0:0,j1:0},
+ {h:'It can start at your wrist',p:'Many people have it done this way. The tube slides up the arm to the heart. You usually don’t feel it moving.',proc:'cath',acc:'r',j0:0,j1:2,loop:1},
+ {h:'Or it can start at your groin',p:'The tube goes in at the top of the leg and up to the heart. Your doctor will choose the best way for you.',proc:'cath',acc:'f',j0:0,j1:2,loop:1},
+ {h:'Dye makes the arteries show up',p:'X-ray dye goes in through the tube, and a camera takes moving pictures. You may feel warm for a few seconds.',proc:'cath',acc:'r',j0:2,j1:2,xr:1},
+ {h:'The pictures show any tight spots',p:'If an artery is too narrow, it may be opened with a stent, sometimes during the same visit. Some people do best with medicines or surgery.',proc:'cath',acc:'r',j0:2,j1:2,xr:1,sten:1},
+ {h:'Afterward, you’ll be watched closely',p:'You’ll have pressure on the spot and time to rest. A bruise is common. Serious problems, like a heart attack, stroke, or major bleeding, are uncommon. Ask about your own risks.',proc:'cath',acc:'both',j0:0,j1:0}]],
+rhc:['Right heart cath',[
+ {h:'A test to measure heart pressures',p:'A thin, soft tube goes through a vein into the right side of the heart. The skin is numbed first.',proc:'rhc',acc:'both',j0:0,j1:0},
+ {h:'It can start in your neck',p:'The tube goes into a large vein in the neck and down to the heart. It’s a short path.',proc:'rhc',acc:'j',j0:0,j1:2,loop:1},
+ {h:'Or it can start at your groin',p:'The tube goes into a vein at the top of the leg and up to the heart.',proc:'rhc',acc:'f',j0:0,j1:2,loop:1},
+ {h:'It measures pressure along the way',p:'A tiny balloon at the tip helps it float through the heart to the lung arteries. You may feel a few skipped beats.',proc:'rhc',acc:'j',j0:1,j1:2,loop:1,wave:1},
+ {h:'The numbers help guide your care',p:'They show how well your heart is pumping, whether there’s extra fluid, and whether pressure in your lungs is high.',proc:'rhc',acc:'j',j0:2,j1:2,wave:1},
+ {h:'Afterward and risks',p:'You’ll have light pressure on the spot and a short rest. A bruise is common. Serious problems, like bleeding, a dangerous heart rhythm, or lung injury, are uncommon. Ask about your own risks.',proc:'rhc',acc:'both',j0:0,j1:0}]],
+failure:['Heart failure',[
+ {h:'A strong heart squeezes well',p:'With each beat, it pushes out more than half of the blood in its main pumping chamber.',l:[LV],ef:60},
+ {h:'A weak heart barely squeezes',p:'The chamber stretches and its wall gets thinner. Less blood goes out with each beat, so you can feel tired or short of breath.',l:[LV],ef:25,base:'h'}]]};
+const TESTS=['cath','rhc','pci','tavrp','laao','teer','pvi','dccv','tvp','ppm','iabp','imp','ecmo'],MCS=['iabp','imp','ecmo'],CONDS=['healthy','coronary','afib','flutter','block','failure','aortic','mitral','endo','hcm','aorta','fluid'],TALES=Object.fromEntries([...CONDS,...TESTS].map(k=>[k,TALES0[k]]));
+/* what the clinician can change, per condition */
+const U={flow:0,spark:0,rhythm:'af',clot:0,dev:0,artery:'1',narrow:50,ex:0,clotc:0,stent:0,av:'3',tavr:0,avlens:1,jet:1,valve:'w',veg:1,leak:0,ef:'60',hb:'2',pace:'0',ecg:0,back:'0',mv:'3',clip:0,my:0,acc:'r',acv:'j',cs:'body',side:'L',sten:1,rs:'body',wave:1,pr:'n',stg:'body',en:'rf',flut:'4',line:0,ao:'z',pe:1,drain:0,tclot:'0',ec:'va',ratio:'1'};
+const SG={pci:[['body','Body',1],['guide','Guide',2],['wire','Wire',3],['balloon','Balloon',4],['stent','Stent',5],['result','Result',6]],
+ tavrp:[['body','Body',1],['line','Line up',2],['open','Deploy',4],['done','Done',5]],laao:[['body','Body',1],['cross','Transseptal',2],['open','Deploy',3],['done','Done',4]],
+ teer:[['body','Body',1],['cross','Transseptal',2],['grasp','Grasp',4],['done','Done',5]],pvi:[['body','Body',1],['cross','Transseptal',2],['left','Left',4],['right','Right',5],['done','Done',6]],tvp:[['body','Access',1],['rv','RV apex',2],['cap','Capture',3]],ppm:[['body','Access',1],['rv','RV lead',2],['ra','RA lead',3],['gen','Generator',4],['pace','Pacing',5]],
+ iabp:[['body','Access',1],['pos','Position',2],['run','Support',3]],imp:[['body','Access',1],['cross','Cross valve',2],['run','Support',3]],ecmo:[['drain','Drainage',1],['ret','Return',2],['run','Circuit',3],['heart','Heart',4]],dccv:[['body','Probe',1],['tee','Behind LA',2],['echo','LAA',3],['pads','Pads',4],['shock','Shock',5],['sinus','Sinus',6]]};
+const sg=(k,x=[])=>[...x,['seg','stg','Step',SG[k]]];
+const PANEL={
+ pci:sg('pci',[['seg','acc','Access',[['r','Radial'],['f','Femoral']]]]),tavrp:sg('tavrp'),laao:sg('laao'),teer:sg('teer'),
+ pvi:sg('pvi',[['seg','en','Energy',[['rf','RF'],['cryo','Cryo'],['pfa','Pulsed field']]]]),
+ tvp:sg('tvp',[['seg','acv','Access',[['j','IJ'],['f','Femoral']]]]),ppm:sg('ppm'),iabp:sg('iabp',[['seg','ratio','Ratio',[['1','1:1'],['2','1:2']]]]),imp:sg('imp'),ecmo:sg('ecmo',[['seg','ec','Configuration',[['va','VA'],['vv','VV']]]]),
+ dccv:sg('dccv',[['seg','tclot','TEE finding',[['0','No thrombus'],['1','LAA thrombus']]]]),
+ flutter:[['seg','flut','Conduction',[['2','2:1'],['4','4:1']]],['row',[['line','Ablation line'],['ecg','ECG']]]],
+ aorta:[['seg','ao','Ascending aorta',[['n','Normal'],['z','Aneurysm'],['gr','Graft repair']]]],
+ fluid:[['row',[['pe','Effusion'],['drain','Pericardiocentesis']]]],
+ cath:[['seg','acc','Access',[['r','Radial'],['f','Femoral']]],['seg','cs','Stage',[['body','Body'],['heart','Heart'],['xray','X-ray']]],['seg','side','Artery',[['L','Left'],['R','Right']]],['row',[['sten','LAD narrowing']]]],
+ rhc:[['seg','acv','Access',[['j','IJ'],['f','Femoral']]],['seg','rs','Catheter tip',[['body','Body'],['ra','RA'],['rv','RV'],['pa','PA'],['pw','Wedge']]],['seg','pr','Pressures',[['n','Normal'],['h','High']]],['row',[['wave','Waveform']]]],
+ healthy:[['row',[['flow','Blood flow'],['spark','Electrical signal'],['ecg','ECG']]]],
+ afib:[['seg','rhythm','Rhythm',[['nsr','Normal'],['af','AFib']]],['row',[['clot','LAA thrombus'],['dev','Watchman'],['flow','Blood flow'],['ecg','ECG']]],['see','laao','See Watchman procedure'],['see','pvi','See PVI'],['see','dccv','See TEE / DCCV'],['act','emb','Embolize to brain']],
+ block:[['seg','hb','Conduction',[['0','Normal'],['1','2nd degree'],['2','Complete (3rd)']]],['seg','pace','Pacemaker',[['0','None'],['1','Single chamber'],['2','Dual chamber']]],['row',[['ecg','ECG']]],['see','tvp','See temp pacer'],['see','ppm','See PPM implant']],
+ mitral:[['seg','mv','MR severity',[['0','None'],['1','Mild'],['2','Moderate'],['3','Severe']]],['row',[['clip','Clip'],['jet','Blood flow']]],['see','teer','See TEER procedure']],
+ hcm:[['row',[['jet','Blood flow'],['leak','MR'],['my','Septal reduction']]]],
+ coronary:[['seg','artery','Artery',[['1','LAD'],['2','LCx'],['3','RCA']]],['rng','narrow','Narrowing'],['seg','back','View',[['0','Front'],['1','Back']]],['seg','ex','Activity',[['0','Rest'],['1','Exertion']]],['seg','clotc','Clot',[['0','None'],['1','Partial'],['2','Complete']]],['row',[['stent','Stent']]],['see','pci','See PCI']],
+ aortic:[['seg','av','Aortic stenosis',[['0','None'],['1','Mild'],['2','Moderate'],['3','Severe']]],['row',[['tavr','TAVR valve'],['avlens','En face valve'],['jet','Blood flow']]],['see','tavrp','See TAVR procedure']],
+ endo:[['seg','valve','Valve',[['w','Mitral'],['q','Aortic']]],['row',[['veg','Vegetation'],['leak','Regurgitation']]],['act','emb','Embolize to brain']],
+ failure:[['seg','ef','Ejection fraction',[['60','60%'],['40','40%'],['25','25%']]],['row',[['flow','Blood flow']]]]};
+const X=(x,z=0)=>(x*.987227-z*.159318+1.95)*250,Y=(x,y,z=0)=>(2.78+x*.019072-y*.992809+z*.118183)*250;
+const c=$('c');let g=c.getContext('2d');const g0=g,ink=$('ink'),ig=ink.getContext('2d');
+let AP_=[],VP=[],pk=0;
+let J=0,CAM=0,XR=0,DY=0,held=0,st0='',camLab=0;
+let tale='healthy',st=0,ex=0,labels=true,big=false,slow=false,pen=false,paused=matchMedia('(prefers-reduced-motion:reduce)').matches,T=0,T0=0,beats=[],embAt=null,hurtMI=0;
+
+/* pictures: the set for the open condition loads first */
+const range=(p,n)=>Array.from({length:n},(_,i)=>p+i);
+const SETS={n:range('n',13),v:range('v',13),x:range('x',6),r:range('r',6),b:range('b',13),o:range('o',13),mr:['f','k'],my:['y'],h:range('h',5),g:range('g',6),extra:['c1','c2','c3','d1'],av:['s1','s2','s3','t'],veg:['w','q'],lens:['art','face'],body:['body','ba','bv'],p:range('p',13),ao:['z','gr'],ang:['xray','agl','ags','agr'],m:range('m',7).slice(1)};
+const NEED={tvp:['n','x','body'],ppm:['n','x','body'],iabp:['h','x','body'],imp:['v','x','body'],ecmo:['n','h','x','body'],dccv:['n','body','extra','x'],flutter:['n','extra'],aorta:['x','ao'],fluid:['n','p'],pci:['x','body','ang','lens'],tavrp:['b','x','body','av','lens'],laao:['n','x','body','extra'],teer:['v','x','body','mr'],pvi:['n','r','x','body'],cath:['x','body','ang'],rhc:['n','x','body'],healthy:['n'],afib:['n','extra'],block:['n'],coronary:['x','lens','m','r'],aortic:['v','b','av','lens'],mitral:['v','mr'],hcm:['o','my'],endo:['v','veg'],failure:['n','g','h']};
+const MD={healthy:'Normal anatomy',coronary:'CAD / ACS',afib:'AFib',flutter:'Atrial flutter',block:'AV block',failure:'HFrEF',aortic:'Aortic stenosis',mitral:'Mitral regurg',endo:'Endocarditis',hcm:'HOCM',aorta:'Ascending TAA',fluid:'Tamponade',cath:'Coronary angio',rhc:'RHC',pci:'PCI',tavrp:'TAVR',laao:'LAAO',teer:'Mitral TEER',pvi:'PVI ablation',dccv:'TEE / DCCV',tvp:'Temp pacer',ppm:'PPM implant',iabp:'IABP',imp:'Impella',ecmo:'ECMO'};
+const MDL={'Heart pump':'Impella','External pacemaker':'External generator','Blood out':'Venous drainage','Blood back':'Return cannula','Pacing wire':'Pacing lead','Top lead':'RA lead','Bottom lead':'RV lead','Balloon':'IABP','Ultrasound probe':'TEE probe','Chest pads':'Defibrillator pads','Natural pacemaker':'SA node','Signal blocked':'AV node','Leaky mitral valve':'Mitral regurgitation','Thick wall':'Septal hypertrophy','Thinned area':'Septal reduction','Infected growth':'Vegetation','Stiff aortic valve':'Stenotic aortic valve','New valve':'TAVR valve','Fluid':'Effusion','Lung veins':'Pulmonary veins','Left atrial appendage':'LAA','Circumflex':'LCx','Right coronary':'RCA','Tight spot':'Stenosis','Wrist':'Radial','Groin':'Femoral','Neck':'Internal jugular','Left atrium':'LA','Right atrium':'RA','Left ventricle':'LV','Right ventricle':'RV','Pulmonary artery':'PA'};
+const nameOf=k=>ex?MD[k]:TALES[k][0];let menuEx=-1;
+function menu(){if(menuEx===ex)return;menuEx=ex;
+  const GR=[['Conditions',CONDS],['Tests and procedures',TESTS.filter(k=>!MCS.includes(k))],[ex?'MCS':'Heart support',MCS]];
+  $('pick').innerHTML=GR.map(([n,a])=>`<optgroup label="${n}">${a.map(k=>`<option value="${k}">${nameOf(k)}</option>`).join('')}</optgroup>`).join('');
+  $('tabs').innerHTML=GR.map(([n,a],i)=>`${i?`<h2>${n}</h2>`:''}${a.map(k=>`<button type="button" data-v="${k}">${nameOf(k)}</button>`).join('')}`).join('');}
+const RAW={},OK={},TRY={},BUSY={},BLANK=document.createElement('canvas');BLANK.width=BLANK.height=1;let pumpT=0,taleAt=0,taleWas='';
+// A missing frame falls back to the nearest loaded frame of the same family, so one failed download never blanks the picture.
+const IM=new Proxy({},{get(_,n){if(OK[n])return RAW[n];if(/^[nvxrbohgp]\d+$/.test(n)){for(let d=1;d<13;d++)for(const k of [+n.slice(1)-d,+n.slice(1)+d])if(OK[n[0]+k])return RAW[n[0]+k];}return BLANK;}});
+const needs=k=>NEED[k].flatMap(q=>SETS[q]);
+const ready=k=>{if(taleWas!==k){taleWas=k;taleAt=Date.now();pump();}return needs(k).every(n=>OK[n])||(Date.now()-taleAt>1200&&SETS[NEED[k][0]].some(n=>OK[n]));};
+function load(n){BUSY[n]=1;const m=new Image();let over=0;const end=ok=>{if(over)return;over=1;clearTimeout(to);delete BUSY[n];if(ok){RAW[n]=m;OK[n]=1;if(paused&&needs(tale).includes(n))draw();}else{const c=(TRY[n]?.c||0)+1;TRY[n]={c,at:Date.now()+Math.min(8000,400*2**(c-1))};}pump();};const to=setTimeout(()=>end(0),15000);m.onload=()=>end(1);m.onerror=()=>end(0);m.src='img2/'+n+'.webp';}
+function pump(){clearTimeout(pumpT);const now=Date.now(),due=n=>!OK[n]&&!BUSY[n]&&!(TRY[n]?.at>now),mine=needs(tale),left=mine.some(n=>!OK[n]);let act=Object.keys(BUSY).length;
+  for(const n of mine)if(act<6&&due(n)){load(n);act++;}
+  if(!left)for(const n of new Set(Object.keys(NEED).flatMap(needs)))if(act<3&&due(n)){load(n);act++;}
+  const w=$('wait');w.hidden=!left||Date.now()-taleAt<700;w.textContent=mine.some(n=>!OK[n]&&TRY[n]?.c>2)?'Still loading. Check your connection.':'Loading picture…';
+  if(Object.keys(NEED).flatMap(needs).some(n=>!OK[n]))pumpT=setTimeout(pump,400);else w.hidden=true;}
+const preload=pump;addEventListener('online',()=>{for(const n in TRY)TRY[n].at=0;pump();});
+
+/* the scene being shown: a story step, or the clinician's settings */
+const dress=q=>{if(MU[q.proc]){if(q.proc==='tvp'||q.proc==='ppm'){q.hb=2;q.pace=q.proc==='tvp'?(J>=2.4?1:0):(J>=4?2:0);}q.ec=q.ec||'va';q.ratio=q.ratio||1;q.l=procLabels(q);return q;}if(q.proc==='dccv'){q.af=J<4.7005;q.shk=shockT;q.clot=ex&&U.tclot==='1';if(J>=2&&J<=3&&q.j1>=3)q.lens='t';q.art=3;q.l=procLabels(q);return q;}q.af=q.proc==='laao'||(q.proc==='pvi'&&J<5);if((q.proc==='pci'||q.proc==='tavr')&&!q.lens&&q.j1>1&&!q.xr&&J>=(q.proc==='pci'?2:1.01))q.lens=q.proc==='pci'?'p':'q';q.l=procLabels(q);return q;};
+function scene(){
+  if(!ex){const q=TALES[tale][1][st];return q.proc?dress({...q}):q;}
+  if(tale==='cath'){const q={proc:'cath',acc:U.acc,j1:U.cs==='body'?1:2,xr:U.cs==='xray',side:U.side,sten:U.sten};q.l=procLabels(q);return q;}
+  if(SG[tale]){const q={proc:tale==='tavrp'?'tavr':tale,acc:tale==='pci'?U.acc:tale==='tvp'?U.acv:'f',ec:U.ec,ratio:+U.ratio,j1:SG[tale].find(z=>z[0]===U.stg)[2],en:U.en};q.xr=tale==='pci'&&U.stg==='result'&&U.sten!==2;q.lens=(tale==='pci'||tale==='tavrp')&&U.stg!=='body'&&!q.xr&&(tale==='pci'?'p':'q');return dress(q);}
+  if(tale==='flutter')return{l:U.line?[RA,['Ablation line',-.52,-.02,-.93,.27]]:[RA,LA],flut:U.line?0:+U.flut,spark:U.line,line:U.line,ecg:U.ecg};
+  if(tale==='aorta')return{l:[['Aorta',.62,2.42]].concat(U.ao==='n'?[]:[[U.ao==='z'?'Aneurysm':'Graft',-1.02,1.72,-.50,1.4]]),base:'x',ao:U.ao==='n'?0:U.ao};
+  if(tale==='fluid')return{l:[RV,LV].concat(U.pe?[['Fluid',.05,-1.52]]:[]),pe:U.pe,drain:U.pe&&U.drain,ex:U.pe&&!U.drain};
+  if(tale==='rhc'){const q={proc:'rhc',acc:U.acv,j1:U.rs==='body'?1:tipAt(U.acv,U.rs),wave:U.wave&&U.rs!=='body',pr:U.pr};q.l=procLabels(q);return q;}
+  const e=embAt!=null;
+  if(tale==='healthy')return{l:[RA,LA,RV,LV],flow:U.flow,spark:U.spark,ecg:U.ecg};
+  if(tale==='block')return{l:[RA,RV].concat(U.pace!=='0'?[GEN]:+U.hb?[JCT]:[PM]),hb:+U.hb,pace:+U.pace,ecg:U.ecg};
+  if(tale==='mitral')return{l:[LA,LV,U.clip?CLIPl:U.mv==='0'?MVn:MVf],base:'v',mv:U.clip?'k':U.mv==='0'?0:'f',mleak:U.jet&&[0,.3,.6,1][U.mv]*(U.clip?.22:1),jet:U.jet};
+  if(tale==='hcm')return{l:[LA,LV,U.my?['Thinned area',-.05,-1.05,.40,-.18]:SEP],base:'o',my:U.my,jet:U.jet&&(U.my?.9:.35),mleak:U.leak&&(U.my?.2:.55)};
+  if(tale==='afib'){const af=U.rhythm==='af';return{l:[RA,LA,U.dev?['Watchman',1.02,.80]:AP].concat(e?[BR]:[]),af,spark:!af,flow:U.flow,ecg:U.ecg,clot:U.clot&&!e&&!U.dev,dev:U.dev,emb:e&&'laa'};}
+  const bk=U.back==='1';
+  if(tale==='coronary')return{l:bk?[['Right coronary',...at(850,560)],['Circumflex',...at(215,520)],['PDA',...at(480,900)]]:[LAD,LCX,RCA],bk,base:bk?'r':'x',lens:'a',narrow:U.narrow,ex:+U.ex,clotc:+U.clotc,stent:U.stent,art:+U.artery};
+  if(tale==='aortic')return{l:[LA,LV,U.tavr?AVt:AV],base:U.tavr||U.av==='3'?'b':'v',av:U.tavr?'t':+U.av,lens:U.avlens&&'e',jet:U.jet};
+  if(tale==='endo'){const q=U.valve==='q';return{l:[LA,LV,q?AV:['Mitral valve',.95,-.35,.76,.30]].concat(e?[BR]:[]),base:'v',veg:U.veg&&U.valve,leak:U.leak&&(q?2:1),emb:e&&(q?'aortic':'mitral')};}
+  return{l:[LA,LV,RV],ef:+U.ef,base:{60:'n',40:'g',25:'h'}[U.ef],flow:U.flow};}
+const drop=(f,i)=>`<svg viewBox="0 0 28 36" aria-hidden="true"><defs><linearGradient id="d${i}" x1="0" x2="1"><stop offset="${f}" stop-color="#c8323a"/><stop offset="${f}" stop-color="#c8323a" stop-opacity="0"/></linearGradient></defs><path d="M14 2C20 12 26 17 26 24A12 11 0 0 1 2 24C2 17 8 12 14 2Z" fill="url(#d${i})" stroke="#c8323a" stroke-width="2"/></svg>`;
+
+const efHTML=v=>`<b>${v}%</b><div>${Array.from({length:10},(_,i)=>drop(Math.max(0,Math.min(1,v/10-i)),i)).join('')}</div><small>pumped out with each beat (ejection fraction)</small>`;
+const press=(b,on)=>b.setAttribute('aria-pressed',!!on);
+const vis=([t,x,y])=>{const s=scene();if(!s.lens)return true;if(big)return false;return Math.hypot(X(x)-(s.bk||s.art===3?752:248),Y(x,y)-942)>285+(t.length>20?70:0);};
+function labelsDraw(){const s=scene();$('labs').innerHTML=labels?s.l.filter(vis).map(([t0,x,y])=>{const t=ex?MDL[t0]||t0:t0;return`<span class="lab" style="left:${Math.max(1.5+t.length*.92,Math.min(98.5-t.length*.92,X(x)/10))}%;top:${Y(x,y)/11.9}%">${t}</span>`;}).join(''):'';}
+function show(keep){
+  if(!keep&&ex&&!isT())Object.assign(U,CC[tale][0][1]);
+  if(!keep){J=ex?(scene().j1>1&&st0===tale?J:0):TALES[tale][1][st].j0||0;held=0;CAM=J>1?1:0;st0=tale;}
+  menu();const s=scene(),n=TALES[tale][1].length;
+  [...$('tabs').children].forEach(b=>b.dataset.v===tale?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  [...$('mode').children].forEach(b=>press(b,+b.dataset.v===ex));
+  $('pick').value=tale;
+  const cur=$('tabs').querySelector('[aria-current]');if(cur&&$('tabs').scrollWidth>$('tabs').clientWidth)$('tabs').scrollLeft=cur.offsetLeft-60;
+  $('main').className=(ex?'ex':'')+(isProc()?' proc':'')+(opt?' opt':'');player();$('story').hidden=!!ex;$('panel').hidden=!ex;
+  if(!ex){$('h').textContent=s.h;$('p').textContent=s.p;$('n').textContent=`${st+1} of ${n}`;$('see').hidden=!s.see;$('see').dataset.to=s.see||'';$('back').disabled=st===0;$('next').disabled=st===n-1;
+    $('ef').hidden=!s.ef;if(s.ef)$('ef').innerHTML=efHTML(s.ef);$('lb').innerHTML=ic('labels',labels?'Hide labels':'Show labels');$('pp').innerHTML=ic(paused?'play':'pause',paused?'Play':'Pause');press($('lb'),labels);}
+  else panel();
+  labelsDraw();if(!keep){T0=T;hurtMI=0;embAt=null;}
+  beats=beats.filter(b=>b<=T);AP_=AP_.filter(b=>b.t<=T);VP=VP.filter(b=>b.t<=T);draw();
+}
+const IC={prev:'M15 5l-7 7 7 7',fwd:'M9 5l7 7-7 7',opt:'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5',labels:'M4 6h9l6 6-6 6H4zM8 12h.01',big:'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13zM15.5 15.5 21 21M10.5 8v5M8 10.5h5',pen:'M4 20l1-5L16 4l4 4L9 19zM14 6l4 4',wipe:'M8 20h12M5 15l9-10 6 6-8 9H8z',in:'M12 5v14M5 12h14',out:'M5 12h14',slow:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 3',pause:'M8 5v14M16 5v14',play:'M7 4l13 8-13 8z'};
+const ic=(k,t)=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]}"/></svg><span>${t}</span>`;
+let grp=0;
+function panel(){
+  const G=[];PANEL[tale].forEach(p=>{
+    if(p[0]==='seg')G.push([p[2],p[3].find(q=>q[0]===String(U[p[1]]))?.[1],`<div class="seg" role="group" aria-label="${p[2]}">${p[3].map(([v,t])=>`<button type="button" data-k="${p[1]}" data-s="${v}" aria-pressed="${String(U[p[1]])===v}">${t}</button>`).join('')}</div>`]);
+    else if(p[0]==='rng')G.push([p[2],U[p[1]]+'%',`<input type="range" aria-label="${p[2]}" id="r-${p[1]}" data-k="${p[1]}" min="0" max="90" step="5" value="${U[p[1]]}">`]);
+    else{const h=p[0]==='see'?`<button type="button" data-see="${p[1]}">${p[2]}</button>`:p[0]==='act'?`<button type="button" class="act" id="act" data-a="${p[1]}">${p[2]}</button>`:p[1].map(([k,t])=>`<button type="button" data-t="${k}" aria-pressed="${!!U[k]}">${t}</button>`).join('');
+      const l=G[G.length-1];if(l&&l[3])l[2]=l[2].replace(/<\/div>$/,h+'</div>');else G.push([p[1]&&!p[1].length?'Replay':'Show','',`<div class="row">${h}</div>`,1]);}});
+  if(!G.length)return;grp=Math.min(grp,G.length-1);const lens=scene().lens,b=(k,t,on)=>`<button type="button" data-x="${k==='play'?'pause':k}" title="${t}" ${on==null?'':`aria-pressed="${!!on}"`}>${ic(k,t)}</button>`;
+  $('panel').innerHTML=`<h1>${nameOf(tale)}</h1>${tale==='failure'?`<div class="efb" style="margin:0">${efHTML(+U.ef)}</div>`:''}
+   ${G.length>1?`<div class="gt" role="group" aria-label="Controls">${G.map((q,i)=>`<button type="button" data-g="${i}" aria-pressed="${i===grp}">${q[0]}<small>${q[1]||'&nbsp;'}</small></button>`).join('')}</div>`:''}
+   ${G.map((q,i)=>`<div class="f grp${i===grp?' on':''}">${q[3]?'':`<span>${q[0]}${q[1]&&/%/.test(q[1])&&tale==='coronary'?`<b id="rv">${q[1]}</b>`:''}</span>`}${q[2]}</div>`).join('')}
+   <div class="tools row" role="group" aria-label="Picture tools">${isProc()?`<button type="button" class="optb" data-x="opt" aria-expanded="${opt}">${ic('opt','Options')}</button>`:''}${b('labels','Labels',labels)}${lens?b('big','Enlarge close-up',big):''}${b('pen','Draw',pen)}${b('wipe','Erase')}${b('in','Zoom in')}${b('out','Zoom out')}${b('slow','Slow',slow)}${isT()?'':b(paused?'play':'pause',paused?'Play':'Pause')}</div>`;
+}
+/* the player runs a procedure start to finish; the step buttons still open any one part */
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,CHN={body:'Access and advance',guide:'Engage the guide',wire:'Wire across the lesion',balloon:'Inflate the balloon',stent:'Stent deployed',result:'Final angiogram',line:'Line up in the valve',open:'Deploy',cross:'Cross the septum',grasp:'Grasp the leaflets',done:'Withdraw',left:'Isolate the left veins',right:'Isolate the right veins',rv:'Lead to the RV apex',ra:'RA lead',cap:'Pacing with capture',gen:'Connect the generator',pace:'Dual chamber pacing',pos:'Position in the descending aorta',run:'Support running',drain:'Venous drainage cannula',ret:'Return cannula',heart:'Effect on the heart',tee:'Probe behind the LA',echo:'Check the LAA',pads:'Place the pads',shock:'Synchronized shock',sinus:'Sinus rhythm'};
+let ch=0,auto=1,chT=0,opt=false,touching=false;
+const isProc=()=>!!ex,isT=()=>ex&&TESTS.includes(tale);
+/* the story each condition plays through */
+const CC={
+ healthy:[['Anatomy',{flow:0,spark:0,ecg:0}],['Blood flow',{flow:1,spark:0,ecg:0}],['Conduction',{flow:0,spark:1,ecg:1}]],
+ coronary:[['Normal artery',{narrow:0,ex:'0',clotc:'0',stent:0}],['Moderate plaque',{narrow:50,ex:'0',clotc:'0',stent:0}],['Severe stenosis, at rest',{narrow:80,ex:'0',clotc:'0',stent:0}],['Ischemia with exertion',{narrow:80,ex:'1',clotc:'0',stent:0}],['Plaque rupture, partial clot',{narrow:55,ex:'0',clotc:'1',stent:0}],['Complete occlusion',{narrow:55,ex:'0',clotc:'2',stent:0}],['After stenting',{narrow:55,ex:'0',clotc:'0',stent:1}]],
+ afib:[['Sinus rhythm',{rhythm:'nsr',clot:0,dev:0,ecg:1}],['AFib',{rhythm:'af',clot:0,dev:0,ecg:1}],['LAA thrombus',{rhythm:'af',clot:1,dev:0,ecg:0}],['Embolic stroke',{rhythm:'af',clot:1,dev:0,ecg:0},10.5,1],['Watchman in place',{rhythm:'af',clot:0,dev:1,ecg:0}]],
+ flutter:[['Flutter, 4:1',{flut:'4',line:0,ecg:1}],['Flutter, 2:1',{flut:'2',line:0,ecg:1}],['After CTI ablation',{flut:'4',line:1,ecg:1}]],
+ block:[['Normal conduction',{hb:'0',pace:'0',ecg:1}],['Second degree',{hb:'1',pace:'0',ecg:1},8],['Complete heart block',{hb:'2',pace:'0',ecg:1},8],['Dual chamber pacing',{hb:'2',pace:'2',ecg:1},8]],
+ failure:[['EF 60%',{ef:'60'}],['EF 40%',{ef:'40'}],['EF 25%',{ef:'25'}]],
+ aortic:[['Normal valve',{av:'0',tavr:0}],['Mild stenosis',{av:'1',tavr:0}],['Moderate stenosis',{av:'2',tavr:0}],['Severe stenosis',{av:'3',tavr:0}],['TAVR valve in place',{av:'3',tavr:1}]],
+ mitral:[['Competent valve',{mv:'0',clip:0}],['Mild MR',{mv:'1',clip:0}],['Moderate MR',{mv:'2',clip:0}],['Severe MR',{mv:'3',clip:0}],['Clip in place',{mv:'3',clip:1}]],
+ endo:[['Mitral vegetation',{valve:'w',veg:1,leak:0}],['Mitral regurgitation',{valve:'w',veg:1,leak:1}],['Septic embolus',{valve:'w',veg:1,leak:1},10.5,1],['Aortic vegetation',{valve:'q',veg:1,leak:0}],['Aortic regurgitation',{valve:'q',veg:1,leak:1}]],
+ hcm:[['Septal hypertrophy',{jet:0,leak:0,my:0}],['LVOT obstruction',{jet:1,leak:0,my:0}],['MR from SAM',{jet:1,leak:1,my:0}],['After septal reduction',{jet:1,leak:0,my:1}]],
+ aorta:[['Normal aorta',{ao:'n'}],['Ascending aneurysm',{ao:'z'}],['Graft repair',{ao:'gr'}]],
+ fluid:[['No effusion',{pe:0,drain:0}],['Tamponade',{pe:1,drain:0}],['Pericardiocentesis',{pe:1,drain:1},9.5]]};
+const same=c=>Object.entries(c[1]).every(([k,v])=>String(U[k])===String(v));
+function chapters(){if(!TESTS.includes(tale))return CC[tale];
+  if(tale==='cath')return[['Access and advance',{cs:'body',side:'L'}],['Engage the left main',{cs:'heart',side:'L'}],['Left coronary angiogram',{cs:'xray',side:'L'}],['Engage the RCA',{cs:'heart',side:'R'}],['Right coronary angiogram',{cs:'xray',side:'R'}]];
+  if(tale==='rhc')return[['body','Access and advance'],['ra','Right atrium'],['rv','Right ventricle'],['pa','Pulmonary artery'],['pw','Wedge']].map(([k,n])=>[n,{rs:k}]);
+  const a=SG[tale].map(([k])=>[tale==='dccv'&&k==='body'?'Pass the probe':tale==='pvi'&&k==='done'?'Veins isolated':tale==='tvp'&&k==='rv'?'Wire to the RV apex':tale==='imp'&&k==='cross'?'Cross the aortic valve':tale==='iabp'&&k==='run'?'Counterpulsation':tale==='ecmo'&&k==='run'?'Circuit running':CHN[k],{stg:k}]);
+  if(tale==='dccv'&&U.tclot==='1'){a.length=3;a[2][0]='LAA thrombus: defer shock';}return a;}
+const goalAt=i=>{Object.assign(U,chapters()[i][1]);return scene().j1;};
+function jump(i,play=1){const C=chapters();i=Math.max(0,Math.min(C.length-1,i));if(!isT()){Object.assign(U,C[i][1]);ch=i;chT=0;T0=T;hurtMI=0;if(!RM)paused=false;embAt=C[i][3]?T:null;show(true);return;}const j=i?goalAt(i-1):0,sd=U.side;goalAt(i);ch=i;chT=0;auto=play;J=tale==='cath'&&i&&U.side!==sd?1.001:j;CAM=tale==='dccv'?camT(J,J):MU[SG[tale]&&tale]?camM(tale,J,J):J>1?1:0;XR=0;XV=tale==='pvi'&&J>=3?1:0;shockT=null;held=0;if(!RM)paused=false;show(true);}
+const settled=s=>!isT()||Math.abs(J-s.j1)<1e-3&&(CAM===0||CAM===1)&&(s.xr?XR>=1:XR<=0);
+const holdFor=()=>{const C=chapters()[ch],c=C[1];if(!isT())return C[2]||5.5;return c.cs==='xray'||c.stg==='result'?5.2:c.rs&&c.rs!=='body'?4.4:c.stg==='echo'?2.5:c.stg==='shock'?2.6:(c.cs||c.rs||c.stg)==='body'?.3:1.3;};
+function tick(dt){if(!isProc()||!auto||!dt||touching||!ready(tale))return;const s=scene();if(!settled(s)){chT=0;return;}chT+=dt;if(chT<holdFor())return;
+  if(ch>=chapters().length-1){auto=0;player();return;}
+  if(!isT()){jump(ch+1);return;}const sd=U.side;ch++;chT=0;goalAt(ch);if(U.side!==sd)J=1.001;show(true);}
+function player(){const on=isProc();$('player').hidden=!on;if(!on)return;const C=chapters(),run=auto&&!paused;const cu=!isT()&&!same(C[ch]);$('chn').textContent=cu?'Custom view':C[ch][0];$('chc').textContent=`${ch+1} of ${C.length}`;$('prev').disabled=ch===0;$('fwd').disabled=ch===C.length-1;
+  $('play').innerHTML=ic(run?'pause':'play',run?'Pause':'Play');$('bars').innerHTML=C.map((_,i)=>`<i class="${i<ch?'d':i===ch?'c':''}"></i>`).join('');}
+$('prev').onclick=()=>jump(ch-1);$('fwd').onclick=()=>jump(ch+1);
+$('play').onclick=()=>{if(!isT()){if(auto&&!paused)auto=0;else{const p=paused;auto=1;paused=false;if(ch>=chapters().length-1&&!p||!same(chapters()[ch])){jump(ch>=chapters().length-1?0:ch);return;}}show(true);return;}if(auto){paused=!paused;show(true);}else if(ch>=chapters().length-1&&settled(scene()))jump(0);else{auto=1;chT=9;paused=false;show(true);}};
+addEventListener('pointerdown',()=>{touching=true;},true);for(const n of['pointerup','pointercancel'])addEventListener(n,()=>setTimeout(()=>{touching=false;},120),true);
+const go=k=>{tale=k;reset();mark();show();};
+$('see').onclick=()=>go($('see').dataset.to);
+const wipe=()=>ig.clearRect(0,0,1000,1190);
+$('panel').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;let refocus=null;
+  if(d.see){go(d.see);return;}
+  if(d.g){grp=+d.g;panel();$('panel').querySelector(`[data-g="${d.g}"]`).focus({preventScroll:true});return;}
+  if(isProc()&&!isT()&&(d.k||d.t)){auto=0;}
+  if(d.k&&isT()&&!['pr','ratio'].includes(d.k)){U[d.k]=d.s;
+    if(d.k==='tclot')jump(d.s==='1'?2:0,d.s==='1'?0:1);
+    else if(d.k==='stg'||d.k==='rs'||d.k==='cs'||d.k==='side'){if(tale==='dccv'&&!['body','tee','echo'].includes(U.stg))U.tclot='0';if(d.k==='side'&&U.cs==='body')U.cs='heart';jump(chapters().findIndex(c=>Object.entries(c[1]).every(([k,v])=>U[k]===v||k==='side'&&v==='L'&&U.cs==='body')),0);}
+    else jump(d.k==='en'?2:0);
+    $('panel').querySelector(`[data-k="${d.k}"][data-s="${d.s}"]`)?.focus({preventScroll:true});return;}
+  if(d.k){U[d.k]=d.s;if(d.k==='clotc'){hurtMI=0;if(+d.s)U.stent=0;}if(d.k==='artery'){hurtMI=0;U.back=d.s==='3'?'1':'0';}if(d.k==='back'&&d.s==='1'&&U.artery==='1')U.artery='3';if(d.k==='av')U.tavr=0;if(d.k==='acc'||d.k==='acv'){J=0;CAM=0;if(U.cs==='xray')U.cs='heart';}if(d.k==='cs'&&d.s==='body'||(d.k==='rs'||d.k==='stg')&&d.s==='body'){J=0;}if(d.k==='side'&&U.cs==='heart')J=Math.min(J,1.001);if(d.k==='side')DY=T;if(d.k==='side'&&d.s==='R'&&U.cs==='body')U.cs='heart';refocus=`[data-k="${d.k}"][data-s="${d.s}"]`;}
+  else if(d.t){U[d.t]=U[d.t]?0:1;if(d.t==='stent'&&U.stent)U.clotc='0';refocus=`[data-t="${d.t}"]`;}
+  else if(b.id==='act'){if(d.a==='go'){if(SG[tale]&&U.stg==='body')U.stg=SG[tale][SG[tale].length-1][0];J=0;CAM=0;if(U.cs==='xray')U.cs='heart';}else embAt=T;if(paused)paused=false;refocus='#act';}
+  else{const x=d.x;refocus=`[data-x="${x}"]`;if(x==='opt')opt=!opt;if(x==='labels')labels=!labels;if(x==='big')big=!big;if(x==='slow')slow=!slow;if(x==='pause')paused=!paused;if(x==='pen'){pen=!pen;ink.className=pen?'on':'';}if(x==='wipe')wipe();if(x==='in')zoom(1.4);if(x==='out')zoom(1/1.4);}
+  if(!isT()&&(d.k||d.t)){const i=CC[tale].findIndex(same);if(i>=0)ch=i;}show(true);if(d.t==='clot'||d.t==='dev'||d.t==='drain')T0=T;const rf=$('panel').querySelector(refocus);if(rf){rf.focus({preventScroll:true});const w=rf.parentNode;if(w.scrollWidth>w.clientWidth)w.scrollLeft=rf.offsetLeft-w.offsetLeft-w.clientWidth/2+rf.offsetWidth/2;}};
+$('panel').oninput=e=>{const k=e.target.dataset.k;if(!k)return;U[k]=+e.target.value;auto=0;player();$('rv').textContent=U[k]+'%';const sm=$('panel').querySelector('.gt [aria-pressed=true] small');if(sm)sm.textContent=U[k]+'%';draw();};
+
+/* zoom, pan and pen */
+let Z=1,px=0,py=0;const plate=$('plate');
+function place(){const w=plate.clientWidth,h=plate.clientHeight;px=Math.min(0,Math.max(w*(1-Z),px));py=Math.min(0,Math.max(h*(1-Z),py));$('world').style.transform=`translate(${px}px,${py}px) scale(${Z})`;plate.classList.toggle('pan',Z>1);}
+const FOC={tvp:[.45,.5],ppm:[.45,.5],iabp:[.65,.5],imp:[.55,.45],ecmo:[.5,.6],dccv:[.6,.4],flutter:[.3,.42],aorta:[.4,.3],fluid:[.5,.6],pci:[.5,.6],tavrp:[.45,.45],laao:[.72,.36],teer:[.68,.5],pvi:[.35,.42],cath:[.5,.5],rhc:[.45,.5],healthy:[.5,.5],afib:[.74,.34],coronary:[.5,.6],block:[.35,.6],mitral:[.68,.52],hcm:[.55,.6],aortic:[.48,.45],endo:[.62,.45],failure:[.65,.65]};
+function zoom(k){const w=plate.clientWidth,h=plate.clientHeight,first=Z===1,o=Z;Z=Math.max(1,Math.min(4,Z*k));if(Z<1.05)Z=1;const[a,b]=first?[FOC[tale][0]*w,FOC[tale][1]*h]:[(w/2-px)/o,(h/2-py)/o];px=w/2-a*Z;py=h/2-b*Z;place();}
+let drag=null,pinch=null;const fingers=new Map();
+const at2=()=>{const[a,b]=[...fingers.values()],r=plate.getBoundingClientRect();return{d:Math.hypot(a[0]-b[0],a[1]-b[1]),x:(a[0]+b[0])/2-r.left,y:(a[1]+b[1])/2-r.top};};
+plate.onpointerdown=e=>{if(pen)return;fingers.set(e.pointerId,[e.clientX,e.clientY]);plate.setPointerCapture(e.pointerId);
+  if(fingers.size===2){const q=at2();pinch={d:q.d,Z,wx:(q.x-px)/Z,wy:(q.y-py)/Z};drag=null;}else if(Z>1)drag=[e.clientX-px,e.clientY-py];};
+plate.onpointermove=e=>{if(!fingers.has(e.pointerId))return;fingers.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pinch&&fingers.size===2){const q=at2();Z=Math.max(1,Math.min(4,pinch.Z*q.d/pinch.d));px=q.x-pinch.wx*Z;py=q.y-pinch.wy*Z;place();}
+  else if(drag){px=e.clientX-drag[0];py=e.clientY-drag[1];place();}};
+plate.onpointerup=plate.onpointercancel=e=>{fingers.delete(e.pointerId);pinch=null;drag=null;if(Z<1.05){Z=1;place();}};
+let pt=null;const ip=e=>{const r=ink.getBoundingClientRect();return[(e.clientX-r.left)/r.width*1000,(e.clientY-r.top)/r.height*1190];};
+ink.onpointerdown=e=>{pt=ip(e);ink.setPointerCapture(e.pointerId);};
+ink.onpointermove=e=>{if(!pt)return;const q=ip(e);ig.lineCap='round';{ig.lineWidth=8/Z**.5;ig.strokeStyle='#1746a8';ig.beginPath();ig.moveTo(...pt);ig.lineTo(...q);ig.stroke();}pt=q;};
+ink.onpointerup=ink.onpointercancel=()=>{pt=null;};
+
+$('pick').onchange=e=>{tale=e.target.value;reset();mark();show();};
+const mark=()=>history.replaceState(null,'','#'+(ex?'explain-':'')+tale);
+function reset(){st=0;grp=0;U.cs='body';U.rs='body';U.stg=tale==='ecmo'?'drain':'body';U.side='L';U.drain=0;ch=0;auto=TESTS.includes(tale)?1:0;chT=0;opt=false;XR=0;XV=0;shockT=null;J=0;CAM=0;big=false;Z=1;place();wipe();}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){tale=b.dataset.v;reset();mark();show();}};
+$('mode').onclick=e=>{const b=e.target.closest('button');if(b){ex=+b.dataset.v;if(!ex){pen=false;ink.className='';slow=false;}reset();mark();show();}};
+const step=d=>{if(isProc()){jump(ch+d);return;}const n=st+d;if(!ex&&n>=0&&n<TALES[tale][1].length){st=n;show();}};
+$('next').onclick=()=>step(1);$('back').onclick=()=>step(-1);
+addEventListener('keydown',e=>{if(e.target.matches?.('input,select'))return;if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);});
+$('lb').onclick=()=>{labels=!labels;show(true);};$('pp').onclick=()=>{paused=!paused;show(true);};
+
+/* smooth curves through heart points */
+function curve(P){const o=[];for(let i=0;i<P.length-1;i++){const q=k=>P[Math.max(0,Math.min(P.length-1,k))],[a,b,d,e]=[q(i-1),q(i),q(i+1),q(i+2)];
+  for(let k=0;k<24;k++){const t=k/24,f=n=>.5*(2*b[n]+(d[n]-a[n])*t+(2*a[n]-5*b[n]+4*d[n]-e[n])*t*t+(3*b[n]-a[n]-3*d[n]+e[n])*t*t*t);o.push([X(f(0)),Y(f(0),f(1))]);}}
+  const l=P[P.length-1];o.push([X(l[0]),Y(l[0],l[1])]);const s=[0];for(let i=1;i<o.length;i++)s.push(s[i-1]+Math.hypot(o[i][0]-o[i-1][0],o[i][1]-o[i-1][1]));
+  const L=s[s.length-1];return{L,at(d){d=Math.max(0,Math.min(L,d));let i=1;while(i<s.length-1&&s[i]<d)i++;const u=(d-s[i-1])/((s[i]-s[i-1])||1);return[o[i-1][0]+(o[i][0]-o[i-1][0])*u,o[i-1][1]+(o[i][1]-o[i-1][1])*u];}};}
+
+const FLN=[
+ [curve([[-.95,2.3],[-.95,1.3],[-.88,.6],[-.68,.05],[-.3,-.6]]),'#2f62b0',0],
+ [curve([[-.2,-.65],[-.15,-.1],[-.08,.5],[.0,1.05],[.28,1.5],[.8,1.74],[1.4,1.8]]),'#2f62b0',1],
+ [curve([[1.85,.68],[1.3,.72],[.85,.85],[.76,.35],[.88,-.55]]),'#b51f28',0],
+ [curve([[.85,-.7],[.6,-.1],[.25,.4],[-.1,.95],[-.24,1.5],[-.02,2.0],[.4,2.1],[.72,1.8]]),'#b51f28',1]];
+const pos=[0,0,0,0];
+function arrow(cv,d,col){const n=12,len=95,p=[];for(let i=0;i<=n;i++)p.push(cv.at(d-len+len*i/n));
+  const e=p[n],b=cv.at(d-14),a=Math.atan2(e[1]-b[1],e[0]-b[0]),fade=Math.min(1,(d-len)/60+.4,(cv.L-d)/60);if(fade<=0||d<len*.7)return;
+  g.save();g.globalAlpha=Math.min(1,fade);g.lineCap='round';g.lineJoin='round';
+  const body=()=>{g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.stroke();},head=()=>{g.beginPath();for(const[r,t]of[[30,0],[30,2.35],[30,-2.35]])g.lineTo(e[0]+r*Math.cos(a+t),e[1]+r*Math.sin(a+t));g.closePath();};
+  g.strokeStyle='#fffaf2';g.lineWidth=25;body();head();g.lineWidth=10;g.stroke();g.strokeStyle=g.fillStyle=col;g.lineWidth=15;body();head();g.fill();g.restore();}
+
+const glow=(x,y,r,a)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(255,246,190,${a})`);q.addColorStop(.35,`rgba(255,205,60,${a*.75})`);q.addColorStop(1,'rgba(255,180,20,0)');g.fillStyle=q;g.beginPath();g.arc(x,y,r,0,7);g.fill();};
+function trail(cv,u,w=9){if(u<=0||u>=1.35)return;const a=u>1?1-(u-1)/.35:1,h=Math.min(1,u)*cv.L,t=Math.max(0,u-.6)*cv.L;g.save();g.lineCap='round';g.globalAlpha=a;
+  for(const[lw,col]of[[w*2.6,'rgba(255,190,30,.35)'],[w,'#ffc928'],[w*.4,'#fffbe0']]){g.lineWidth=lw;g.strokeStyle=col;g.beginPath();for(let i=0;i<=26;i++)g.lineTo(...cv.at(t+(h-t)*i/26));g.stroke();}
+  g.restore();if(u<1)glow(...cv.at(h),34,a);}
+
+const TOP=[curve([[-1.0,1.22],[-.7,.98],[-.5,.6],[-.4,.32]]),curve([[-1.0,1.22],[-1.36,.95],[-1.42,.5]]),curve([[-1.0,1.22],[-.6,1.18],[.2,1.12],[.75,1.36],[1.2,1.18]])];
+const LOW=[curve([[-.4,.32],[.12,.1],[.32,-.4],[.5,-1.0],[.95,-1.43],[1.4,-1.1],[1.55,-.5],[1.48,0]]),curve([[.32,-.4],[.42,-1.0],[.1,-1.24],[-.45,-1.03],[-.9,-.7],[-1.12,-.25]])];
+const EMB=curve([[1.46,1.2],[1.1,1.03],[.78,.8],[.77,.3],[.85,-.6],[.62,-.1],[.25,.4],[-.1,.95],[-.24,1.5],[-.05,1.95],[.13,2.2],[.12,2.62],[.5,2.72],[1.0,2.55],[1.3,2.42]]);
+const WK=Array.from({length:8},(_,i)=>({e:i<4?[-.98,.78,.36,.42]:[.72,.92,.44,.28],x:0,y:0,h:i*2.1,tr:[]}));
+function sparks(dt){for(const w of WK){w.h+=(Math.random()-.5)*1.3;w.x+=Math.cos(w.h)*2.6*dt;w.y+=Math.sin(w.h)*2.6*dt;const r=Math.hypot(w.x,w.y);if(r>1){w.x/=r;w.y/=r;w.h=Math.atan2(-w.y,-w.x)+(Math.random()-.5)*1.6;}
+   const[a,b,p,q]=w.e;if(dt){w.tr.push([X(a+w.x*p),Y(a+w.x*p,b+w.y*q)]);if(w.tr.length>16)w.tr.shift();}
+   g.lineCap=g.lineJoin='round';for(const[lw,col]of[[17,'rgba(255,185,30,.35)'],[6,'#ffc21a'],[2.4,'#fffbe0']]){g.lineWidth=lw;g.strokeStyle=col;g.beginPath();w.tr.forEach(k=>g.lineTo(...k));g.stroke();}
+   const l=w.tr[w.tr.length-1];if(l)glow(l[0],l[1],24,.9);}}
+
+const UP=[[-.24,1.5],[-.05,1.95],[.13,2.2],[.12,2.62],[.5,2.72],[1.0,2.55],[1.3,2.42]];
+const EMBS={laa:EMB,mitral:curve([[.74,.36],[.84,-.45],[.58,-.05],[.22,.32],[-.08,.95],...UP]),aortic:curve([[.10,.56],[-.08,.95],...UP])};
+function brain(cx,cy,hurt){g.save();g.translate(cx,cy);g.scale(1.18,1.18);g.lineJoin=g.lineCap='round';
+  g.fillStyle='#c98a86';g.strokeStyle='#8a4b4b';g.lineWidth=3;g.beginPath();g.moveTo(18,44);g.quadraticCurveTo(24,66,14,82);g.lineTo(32,82);g.quadraticCurveTo(40,60,38,40);g.closePath();g.fill();g.stroke();
+  g.beginPath();g.ellipse(50,42,25,16,-.2,0,7);g.fill();g.stroke();
+  const q=g.createRadialGradient(-20,-30,10,0,0,95);q.addColorStop(0,'#f7d3cb');q.addColorStop(1,'#d99b94');g.fillStyle=q;
+  const o=new Path2D('M-70 18C-88 6 -84 -20 -68 -26C-66 -48 -42 -58 -26 -52C-12 -68 16 -66 26 -54C46 -60 66 -44 66 -28C84 -18 84 8 70 18C66 34 44 38 30 32C16 46 -10 46 -20 34C-36 44 -62 38 -70 18Z');g.fill(o);
+  if(hurt>0){g.save();g.clip(o);const r=g.createRadialGradient(-14,-6,0,-14,-6,14+48*hurt);r.addColorStop(0,'rgba(84,8,20,.95)');r.addColorStop(.6,'rgba(120,16,28,.7)');r.addColorStop(1,'rgba(120,16,28,0)');g.fillStyle=r;g.fillRect(-100,-80,200,140);g.restore();}
+  g.stroke(o);g.lineWidth=2.6;g.strokeStyle='rgba(138,75,75,.75)';g.stroke(new Path2D('M-58 -18C-46 -30 -40 -12 -28 -24M-22 -44C-14 -34 -20 -26 -8 -22M10 -52C6 -38 20 -36 14 -24M36 -44C30 -32 46 -28 38 -16M-66 6C-52 -4 -44 10 -30 2M-14 -6C2 -14 10 4 24 -6M40 2C50 -8 60 2 68 -8M-40 24C-28 14 -14 26 0 18M14 18C28 10 36 24 52 16'));g.restore();}
+
+const seq=(p,l)=>l.map(([t,i])=>[t,p+i]).concat([[9,p+'0']]);
+const KN=seq('n',[[0,0],[.027,4],[.046,5],[.067,6],[.10,7],[.126,8],[.153,9],[.182,10],[.213,11],[.27,12],[.285,12],[.326,11],[.352,10],[.375,9],[.397,8],[.419,7],[.445,6],[.463,5],[.478,4],[.50,0]]);
+const KH=seq('h',[[0,0],[.05,1],[.10,2],[.16,3],[.24,4],[.32,3],[.38,2],[.45,1],[.53,0]]);
+const KG=seq('g',[[0,0],[.05,1],[.09,2],[.14,3],[.19,4],[.25,5],[.32,4],[.36,3],[.41,2],[.46,1],[.53,0]]);
+const KV=KN.map(([t,q])=>[t,q.replace('n','v')]);
+const KB=KV.map(([t,q])=>[t,q.replace('v','b')]),KO=KV.map(([t,q])=>[t,q.replace('v','o')]);
+const KX=seq('x',[[0,0],[.077,1],[.117,2],[.153,3],[.193,4],[.27,5],[.285,5],[.343,4],[.375,3],[.405,2],[.437,1],[.50,0]]);
+const kick=p=>[[0,p+'0'],[.038,p+1],[.062,p+2],[.10,p+3],[.13,p+3],[.178,p+2],[.202,p+1],[.24,p+'0']];
+const KKN=kick('n'),KKV=kick('v'),KKB=kick('b'),KKO=kick('o'),KR=KX.map(([t,q])=>[t,q.replace('x','r')]);
+function pick(k,t){let i=0;while(i<k.length-2&&k[i+1][0]<=t)i++;return[k[i][1],k[i+1][1],Math.max(0,Math.min(1,(t-k[i][0])/(k[i+1][0]-k[i][0])))];}
+function mix([a,b,w]){g.drawImage(IM[a],0,0);if(a!==b&&w>0){g.globalAlpha=w;g.drawImage(IM[b],0,0);g.globalAlpha=1;}}
+const patch=(im,a,x,y,w,h)=>{if(a>0){g.globalAlpha=Math.min(1,a);g.drawImage(IM[im],x,y,w,h,x,y,w,h);g.globalAlpha=1;}};
+/* valve patches are 3x3 sheets that follow the same nine beat frames */
+const BOX={w:[540,420,300,330],f:[540,420,300,330],k:[540,420,300,330],y:[440,520,300,400],z:[230,60,440,480],gr:[230,60,440,480]},AB=[330,370,300,290];
+function sheet(n,[a,b,w],al=1){const[x,y,W,H]=BOX[n]||AB,one=(f,q)=>{const i=+f.slice(1);g.globalAlpha=q*al;g.drawImage(IM[n],(i%3)*W,(i/3|0)*H,W,H,x,y,W,H);};one(a,1);if(a!==b&&w>0)one(b,w);g.globalAlpha=1;}
+const tint={};function wash(k,col){const id=k+col;if(!tint[id]){if(!OK['m'+k])return BLANK;const o=document.createElement('canvas');o.width=o.height=1;o.width=500;o.height=595;const q=o.getContext('2d');q.drawImage(IM['m'+k],0,0,500,595);q.globalCompositeOperation='source-in';q.fillStyle=col;q.fillRect(0,0,500,595);tint[id]=o;}return tint[id];}
+function jet(x0,y0,x1,y1,w0,w1,a){if(a<=.02)return;const A=[X(x0),Y(x0,y0)],B=[X(x1),Y(x1,y1)],n=Math.hypot(B[0]-A[0],B[1]-A[1]),ux=(B[0]-A[0])/n,uy=(B[1]-A[1])/n;g.save();g.globalAlpha=a;const q=g.createLinearGradient(...A,...B);q.addColorStop(0,'rgba(178,24,34,0)');q.addColorStop(.13,'rgba(178,24,34,.95)');q.addColorStop(.6,'rgba(200,40,46,.6)');q.addColorStop(1,'rgba(210,60,60,0)');g.fillStyle=q;
+  g.beginPath();g.moveTo(A[0]-uy*w0,A[1]+ux*w0);g.quadraticCurveTo(A[0]+ux*n*.4-uy*w1*.55,A[1]+uy*n*.4+ux*w1*.55,B[0]-uy*w1,B[1]+ux*w1);g.quadraticCurveTo(B[0]+ux*w1*.8,B[1]+uy*w1*.8,B[0]+uy*w1,B[1]-ux*w1);g.quadraticCurveTo(A[0]+ux*n*.4+uy*w1*.55,A[1]+uy*n*.4-ux*w1*.55,A[0]+uy*w0,A[1]-ux*w0);g.fill();g.restore();}
+/* round close-up joined to its spot on the heart */
+function lens(tx,ty,right,paint){const B=big,bk=right===2,R=B?430:bk?172:236,cx=B?(right?560:440):bk?814:right?752:248,cy=B?700:bk?1004:942;
+  g.save();if(!B){const a=Math.atan2(ty-cy,tx-cx);g.strokeStyle='#fffaf2';g.lineWidth=11;const ln=()=>{g.beginPath();g.moveTo(cx+R*Math.cos(a),cy+R*Math.sin(a));g.lineTo(tx-20*Math.cos(a),ty-20*Math.sin(a));g.stroke();g.beginPath();g.arc(tx,ty,24,0,7);g.stroke();};ln();g.strokeStyle='#2a1c1a';g.lineWidth=4;ln();}
+  g.fillStyle='rgba(60,30,20,.22)';g.beginPath();g.arc(cx+5,cy+12,R+8,0,7);g.fill();
+  g.beginPath();g.arc(cx,cy,R,0,7);g.fillStyle='#f6efe3';g.fill();g.save();g.clip();paint(cx,cy,R);g.restore();
+  g.lineWidth=14;g.strokeStyle='#fffaf2';g.beginPath();g.arc(cx,cy,R,0,7);g.stroke();g.lineWidth=3;g.strokeStyle='#2a1c1a';g.beginPath();g.arc(cx,cy,R+7,0,7);g.stroke();g.restore();}
+const PLs=[0,.25,.5,.7,.9],cells=Array.from({length:46},(_,i)=>({x:-1+2*i/46,f:((i*.618)%1)*1.6-.8,r:i*1.7}));
+function artery(cx,cy,R,p,cl,stent,flow,dt){
+  const S=R*2.1/640,o=R*1.05,im=(i,a)=>{if(a<=0)return;g.globalAlpha=a;g.drawImage(IM.art,(i%4)*640,(i/4|0)*640,640,640,cx-o,cy-o,o*2,o*2);g.globalAlpha=1;};
+  if(stent){p=.08;im(7,1);}else if(cl)im(cl===2?6:5,1);else{let i=0;while(i<3&&PLs[i+1]<=p)i++;im(i,1);im(i+1,(p-PLs[i])/(PLs[i+1]-PLs[i]));}
+  if(cl)p=.55;const full=cl===2;
+  const yb=x=>-.5+p*Math.exp(-x*x/.13)*.64,yt=x=>.5-p*Math.exp(-x*x/.11)*.36;
+  for(const q of cells){const w=(yt(q.x)-yb(q.x)),near=1/Math.max(.22,w)**1.4;q.x+=dt*flow*.55*near;if(q.x>1.08)q.x-=2.16;
+    if(full&&q.x>-.42)continue;if(cl===1&&Math.abs(q.x-.1)<.42&&q.f<.35)continue;
+    const y=(yt(q.x)+yb(q.x))/2+q.f*Math.max(.02,w/2-.045),X0=cx+q.x*o,Y0=cy-y*o,r=R*.034;
+    g.save();g.translate(X0,Y0);g.rotate(q.r+(full?0:q.x*2));g.fillStyle='#b3202a';g.beginPath();g.ellipse(0,0,r,r*.72,0,0,7);g.fill();g.fillStyle='rgba(255,170,160,.5)';g.beginPath();g.ellipse(-r*.15,-r*.12,r*.45,r*.26,0,0,7);g.fill();g.restore();}}
+function face(cx,cy,R,row,o){const k=o*2,i=Math.min(1,k|0),w=k-i,d=R*.99,one=(q,a)=>{if(a<=0)return;g.globalAlpha=a;g.drawImage(IM.face,q*480,row*480,480,480,cx-d,cy-d,d*2,d*2);g.globalAlpha=1;};one(i,1);one(i+1,w);}
+
+const SPB={2:[250,592],3:[615,628]};
+const SPOT={1:[553,745],2:[690,614],3:[232,682]};
+/* top and bottom chambers keep their own time in heart block */
+const PR=.32;
+function rhythm(s,t){
+  if(!AP_.length||AP_[AP_.length-1].t<t-3){AP_=[{t:t-.1,k:0}];VP=[{t:t-.9}];}
+  if(!VP.length)VP=[{t:t-.9}];
+  while(AP_[AP_.length-1].t<t+1.2){const l=AP_[AP_.length-1];AP_.push({t:l.t+.86,k:l.k+1});}
+  for(const p of AP_){if(p.done||p.t<t-PR)continue;p.done=1;const drop=s.hb===2||(s.hb===1&&p.k%3===2);if(s.pace===2)VP.push({t:p.t+PR,pc:1});else if(!drop)VP.push({t:p.t+PR});p.stop=drop&&1;}
+  if(s.hb===2&&s.pace!==2){let l=VP[VP.length-1];while(l.t<t+2.4){l={t:l.t+(s.pace===1?1.0:1.53),pc:s.pace===1};VP.push(l);}}
+  if(s.hb===1&&s.pace===1){VP.sort((a,b)=>a.t-b.t);for(let i=1;i<VP.length;i++)if(VP[i].t-VP[i-1].t>1.15&&VP[i].t>t)VP.splice(i,0,{t:VP[i-1].t+1.0,pc:1});}
+  VP.sort((a,b)=>a.t-b.t);while(VP.length>3&&VP[1].t<t-6)VP.shift();while(AP_.length>3&&AP_[1].t<t-6)AP_.shift();
+  beats=VP.map(b=>b.t);if(beats[beats.length-1]<=t)beats.push(t+1.2);if(beats[0]>t)beats.unshift(t-1);}
+const PACE=[curve([[.2,-1.0],[-.25,-1.08],[-.7,-.85],[-1.0,-.45]]),curve([[.2,-1.0],[.5,-1.12],[.95,-1.43],[1.4,-1.1],[1.55,-.5],[1.48,0]])];
+const cable=(P,a=1)=>{g.save();g.globalAlpha=a;g.lineCap=g.lineJoin='round';for(const[w,col,o]of[[13,'#fffaf2',0],[10,'#46525e',0],[6.5,'#aebac5',-.8],[2.2,'#f3f7fa',-2]]){g.lineWidth=w;g.strokeStyle=col;g.beginPath();P.forEach((q,i)=>i?g.bezierCurveTo(...q.map((n,j)=>n+o)):g.moveTo(q[0]+o,q[1]+o));g.stroke();}g.restore();};
+function hardware(s,tau){
+  const y=9*(tau<.42?Math.sin(Math.PI*tau/.42):0),dual=s.pace===2;
+  cable([[150,120],[178,60,238,40,258,98]]);
+  g.save();g.beginPath();g.rect(196,96,124,290);g.clip();cable([[258,98],[266,200,262,300,262,392]],.38);g.restore();
+  cable([[262,384],[268,470,262,560,300,628],[350,715,420,800-y*.5,512,908-y]]);
+  if(dual)cable([[252,384],[250,470,232,520,186,512],[160,506,150,480,152,452]]);
+  for(const[a,b,r]of[[512,908-y,.75],...(dual?[[152,452,-1.5]]:[])]){g.save();g.translate(a,b);g.rotate(r);g.fillStyle='#5d6974';g.strokeStyle='#fffaf2';g.lineWidth=3;g.beginPath();g.roundRect(-8,-8,24,16,6);g.fill();g.stroke();g.fillStyle='#e8edf1';g.fillRect(-1,-7,5,14);g.restore();}
+  g.save();g.fillStyle='rgba(60,30,20,.2)';g.beginPath();g.roundRect(33,103,142,140,46);g.fill();
+  const q=g.createLinearGradient(30,90,170,240);q.addColorStop(0,'#f4f7f9');q.addColorStop(.45,'#c3cdd6');q.addColorStop(1,'#8693a0');g.fillStyle=q;g.strokeStyle='#5d6974';g.lineWidth=3;g.beginPath();g.roundRect(28,94,142,140,46);g.fill();g.stroke();
+  const e=g.createLinearGradient(28,94,28,140);e.addColorStop(0,'#dfeaf3');e.addColorStop(1,'#9fb3c4');g.fillStyle=e;g.beginPath();g.roundRect(48,97,102,42,[34,34,8,8]);g.fill();g.strokeStyle='rgba(70,85,98,.6)';g.lineWidth=2;g.stroke();
+  g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=4;g.beginPath();g.moveTo(44,160);g.quadraticCurveTo(42,206,66,220);g.stroke();g.restore();}
+function conduct(s,t,tau,lp,tp){
+  if(s.pace)hardware(s,tau);
+  TOP.forEach(q=>trail(q,tp/.26));glow(X(-1),Y(-1,1.22),26+16*Math.max(0,1-Math.abs(tp-.04)*9),.9);
+  if(s.pace!==2&&lp.stop&&tp>.2&&tp<.75){const a=Math.min(1,(tp-.2)*8,(.75-tp)*6),x=X(-.4),y=Y(-.4,.32);g.save();g.globalAlpha=a;g.lineCap='round';for(const[w,c2]of[[17,'#fffaf2'],[9,'#b3121f']]){g.lineWidth=w;g.strokeStyle=c2;g.beginPath();g.moveTo(x-17,y-17);g.lineTo(x+17,y+17);g.moveTo(x+17,y-17);g.lineTo(x-17,y+17);g.stroke();}g.restore();}
+  const i=VP.findIndex(b=>b.t>t),v0=VP[i<0?VP.length-1:Math.max(0,i-1)],v1=i<0?null:VP[i],v=v1&&v1.t-t<.12?v1:v0;if(!v)return;const u=t-v.t+.12;
+  if(v.pc){PACE.forEach(q=>trail(q,u/.28,10));if(u<.3)glow(X(.2),Y(.2,-1.0),46,1-u/.3);}
+  else LOW.forEach((q,j)=>trail(q,(u-j*.07)/.24,10));}
+/* rhythm strip, shown only when asked for */
+function strip(s,t){
+  const x0=40,w=920,y0=1040,h=128,gs=(x,q)=>Math.exp(-x*x/(2*q*q));
+  g.save();g.beginPath();g.roundRect(x0,y0,w,h,16);g.fillStyle='rgba(255,250,244,.95)';g.fill();g.strokeStyle='#d9b9b0';g.lineWidth=2;g.stroke();g.clip();
+  g.strokeStyle='rgba(200,90,80,.18)';g.lineWidth=1;g.beginPath();for(let x=x0;x<x0+w;x+=23){g.moveTo(x,y0);g.lineTo(x,y0+h);}for(let y=y0;y<y0+h;y+=23){g.moveTo(x0,y);g.lineTo(x0+w,y);}g.stroke();
+  const V=s.hb!=null?VP:beats.map(b=>({t:b})),sk=s.shk,AF=q=>sk!=null?q<sk:s.af,P=s.hb!=null?AP_.map(p=>p.t+PR-.17):s.flut?[]:beats.filter(b=>!AF(b)&&b!==sk).map(b=>b-.17);
+  g.strokeStyle='#2a1c1a';g.lineWidth=4;g.lineJoin='round';g.beginPath();
+  for(let i=0;i<=460;i++){const q=t-5*(1-i/460);let y=s.flut?-.26*(k=>k<.7?k/.7:(1-k)/.3)((((q/.3)%1)+1)%1)+.08:AF(q)?.05*Math.sin(q*37)+.035*Math.sin(q*52+1):0;if(sk!=null){const d=q-sk;y+=1.5*gs(d-.03,.018)-.75*gs(d-.10,.05);}for(const p of P)if(Math.abs(q-p)<.12)y+=.15*gs(q-p,.024);
+   for(const b of V){const d=q-b.t;if(d<-.15||d>.6)continue;y+=b.pc||(s.hb===2&&!s.pace)?.95*gs(d-.02,.032)-.42*gs(d-.10,.035)-.22*gs(d-.30,.055)+(b.pc?1.25*gs(d+.055,.0045):0):-.1*gs(d+.028,.010)+gs(d,.012)-.26*gs(d-.03,.012)+.26*gs(d-.27,.045);}
+   g.lineTo(x0+i*2,y0+h*.70-y*h*.50);}
+  g.stroke();if(s.proc==='dccv'&&J>=4&&s.af){g.fillStyle='#b3121f';for(const b of V){const x=x0+(b.t-t+5)*184;if(b.t<=t&&x>x0){g.beginPath();g.moveTo(x-9,y0+8);g.lineTo(x+9,y0+8);g.lineTo(x,y0+22);g.fill();}}}
+  if(s.proc==='dccv'){g.font="700 29px 'Atkinson Hyperlegible',system-ui,sans-serif";g.textBaseline='middle';g.lineWidth=8;g.strokeStyle='#fffaf4';const x=s.af?(J>=4?'AFib, synced':'AFib'):'Normal rhythm';g.strokeText(x,x0+16,y0+h-15);g.fillStyle='#1c1a1a';g.fillText(x,x0+16,y0+h-15);}
+  g.restore();}
+
+/* ---- catheter procedures: whole body first, then the camera moves in on the heart ---- */
+const pcurve=P=>curve(P.map(([x,y])=>at((x+4)*125,(5.6-y)*125)));
+const BP={
+ cath:{f:pcurve([[-.94,-2.95],[-.92,-2.6],[-.87,-2.25],[-.66,-1.78],[-.34,-1.22],[.05,-.76],[.21,0],[.42,.7],[.47,1.35],[.46,1.95],[.38,2.25],[.17,2.36],[-.03,2.27],[-.11,2.0],[-.05,1.75]]),
+  r:pcurve([[-3.52,-2.12],[-3.40,-1.80],[-3.02,-.45],[-2.72,.28],[-2.32,1.2],[-1.80,2.22],[-1.30,2.68],[-.72,2.86],[-.29,2.74],[-.20,2.55],[-.14,2.3],[-.11,2.0],[-.05,1.75]])},
+ rhc:{f:pcurve([[-.74,-3.0],[-.72,-2.45],[-.61,-1.95],[-.41,-1.4],[-.18,-.9],[-.22,-.4],[-.34,.15],[-.41,.62],[-.44,1.2],[-.45,1.6]]),
+  j:pcurve([[-.50,3.6],[-.50,3.2],[-.46,2.72],[-.46,2.4],[-.455,2.0],[-.455,1.68]])}};
+const TOL=[[-.10,.86],[.06,.66],[.28,.55],[.40,.50]],TOR=[[-.13,.84],[-.17,.62],[-.27,.46]],ARC=[[.88,1.3],[.74,1.86],[.3,2.12],[-.1,1.95],[-.25,1.4]],SUB=[[-.47,2.76],[-.35,2.35],[-.24,1.95],[-.26,1.4]];
+const RT=[[-.80,.32],[-.45,-.15],[-.18,-.34],[-.06,.1],[-.05,.7],[.06,1.2],[.30,1.55],[.78,1.76],[1.34,1.83]];
+const HP={cath:{fL:curve([...ARC,...TOL]),fR:curve([...ARC,...TOR]),rL:curve([...SUB,...TOL]),rR:curve([...SUB,...TOR])},
+ rhc:{f:curve([[-.86,-1.9],[-.93,-.8],[-.98,-.05],[-1.0,.42],[-.90,.68],[-.74,.50],[-.60,.10],...RT.slice(1)]),j:curve([[-.95,2.5],[-.95,1.4],[-.96,.72],...RT])}};
+const DESC=curve([[.93,-2.1],[.93,-.8],[.92,.5],[.88,1.3]]);
+const near=(cv,x,y)=>{let b=0,m=1e9;for(let i=0;i<=200;i++){const q=cv.at(cv.L*i/200),d=Math.hypot(q[0]-X(x),q[1]-Y(x,y));if(d<m){m=d;b=i/200;}}return b;};
+const STN={ra:[-.95,.62],rv:[-.18,-.34],pa:[.30,1.55],pw:[1.34,1.83]};
+const F0={},tipF=(a,k)=>F0[a+k]??=near(HP.rhc[a],...STN[k]);
+const start=(p,a,side)=>F0[p+a+side]??=p==='cath'?near(HP.cath[a+side],-.24,1.4):Math.max(.02,tipF(a,'ra')-.10);
+function tipAt(a,k){const f=start('rhc',a,'');return 1.001+(tipF(a,k)-f)/(1-f)*.999;}
+const BL={r:['Wrist',...at(190,960)],fa:['Groin',...at(262,1035)],j:['Neck',...at(330,262)],fv:['Groin',...at(285,1062)]};
+function procLabels(q){
+  if(MU[q.proc])return MU[q.proc].l(q,CAM>=.6);
+  if(q.proc==='dccv'){if(CAM<.6)return J>=3?(J>3.6?[['Chest pads',...at(300,470)]]:[]):[['Ultrasound probe',...at(690,150)]];return J<3.3?[RA,['Left atrium',...at(575,500)],['Ultrasound probe',...at(740,70)]].concat(q.lens?[]:[AP]):[RA,LA];}
+  if(CAM<.6&&!'cathrhc'.includes(q.proc)){return q.acc==='r'?[BL.r]:[PC[q.proc].a?BL.fa:BL.fv];}
+  if(CAM<.6){const k=q.proc==='cath'?{r:['r'],f:['fa'],both:['r','fa']}[q.acc]:{j:['j'],f:['fv'],both:['j','fv']}[q.acc];return k.map(n=>BL[n]);}
+  if(q.proc==='cath')return q.xr?(q.sten&&q.side!=='R'?[['Tight spot',...at(385,745)]]:[]):[['Aorta',.62,2.42],['Catheter',...(q.side==='R'?[-.75,.62]:[.98,.30])]];
+  if(q.proc==='pci')return q.xr?[]:q.lens?[]:[['Aorta',.62,2.42],['Catheter',.98,.30]];
+  if(q.proc==='tavr')return[LA,LV];
+  if(q.proc==='laao')return[RA,LA,AP];
+  if(q.proc==='teer')return[RA,LV,['Mitral valve',1.18,.12]];
+  if(q.proc==='pvi')return XV>.5?[['Left atrium',...at(330,335)],['Lung veins',...at(730,360)],['Lung veins',...at(104,618)]]:[RA,LA];
+  return[RA,RV,['Pulmonary artery',.95,2.05]];}
+const lin=(cv,d0,d1)=>{g.beginPath();const n=Math.max(2,Math.ceil((d1-d0)/9));for(let i=0;i<=n;i++)g.lineTo(...cv.at(d0+(d1-d0)*i/n));};
+function tubeC(cv,d0,d1,w,a=1){if(d1-d0<2)return;g.save();g.globalAlpha=a;g.lineCap=g.lineJoin='round';for(const[k,col]of[[1.9,'#fffaf2'],[1.15,'#14346b'],[.32,'#9fc0ee']]){g.lineWidth=w*k;g.strokeStyle=col;lin(cv,d0,d1);g.stroke();}g.restore();}
+function port(cv,t,on){const a=cv.at(0),b=cv.at(16),an=Math.atan2(a[1]-b[1],a[0]-b[0]);g.save();g.translate(...a);
+  const k=(t*.8)%1;g.strokeStyle='#14346b';g.lineWidth=4;g.globalAlpha=(1-k)*.8;g.beginPath();g.arc(0,0,12+30*k,0,7);g.stroke();g.globalAlpha=1;
+  if(on){g.rotate(an);g.lineCap='round';for(const[w,c2]of[[15,'#fffaf2'],[9,'#14346b']]){g.lineWidth=w;g.strokeStyle=c2;g.beginPath();g.moveTo(0,0);g.lineTo(34,0);g.stroke();}g.fillStyle='#e9eef6';g.strokeStyle='#14346b';g.lineWidth=3;g.beginPath();g.roundRect(30,-10,20,20,5);g.fill();g.stroke();}
+  else{g.fillStyle='#14346b';g.strokeStyle='#fffaf2';g.lineWidth=4;g.beginPath();g.arc(0,0,11,0,7);g.fill();g.stroke();}g.restore();}
+const sm=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x);};
+const buf=document.createElement('canvas');buf.width=1000;buf.height=1190;const bg=buf.getContext('2d');
+const PC={cath:{a:1,k:'x'},rhc:{k:'n'},pci:{a:1,k:'x',sec:[3.2,2.6,3,3.2]},tavr:{a:1,k:'b',sec:[2.6,3.2,2.6]},laao:{k:'n',sec:[3.2,2.8]},teer:{k:'v',sec:[2.6,3,2.6]},pvi:{k:'n',sec:[2.2,5,5,2.4]}};
+const bodyC=s=>PC[s.proc].a?(s.proc==='tavr'?{f:BP.cath.f}:BP.cath):s.proc==='rhc'?BP.rhc:{f:BP.rhc.f};
+const VS=[[-.86,-1.9],[-.93,-.8],[-1.0,-.02],[-.97,.45],[-.62,.70],[0,.76],[.38,.82]];
+const HX={tavr:curve([...ARC,[-.13,.95],[.06,.62],[.36,.12],[.72,-.42],[.90,-.80]]),laao:curve([...VS,[.75,.93],[1.02,.99],[1.18,1.07]]),teer:curve([...VS,[.60,.98],[.76,.80],[.785,.30]]),pvi:curve([...VS,[.70,.92],[1.0,.84],[1.2,.78]])};
+const heartC=(s,acc,side)=>s.proc==='cath'||s.proc==='pci'?HP.cath[acc+side]:s.proc==='rhc'?HP.rhc[acc]:HX[s.proc];
+const fz={};const f0of=(s,acc,side,cv)=>s.proc==='cath'||s.proc==='rhc'?start(s.proc,acc,s.proc==='cath'?side:''):fz[s.proc+acc]??=s.proc==='pci'?start('cath',acc,'L'):near(cv,...(s.proc==='tavr'?[-.24,1.4]:[-1.0,.1]));
+/* a wire-mesh tube along the local x axis */
+function mesh(x,y,ang,L,rr,col='#76828f',a=1,n=5){g.save();g.translate(x,y);g.rotate(ang);g.globalAlpha*=a;g.lineCap='round';for(const[w,c2]of[[4.6,'rgba(255,255,255,.85)'],[2.5,col]]){g.lineWidth=w;g.strokeStyle=c2;for(const d of[1,-1])for(let k=0;k<n*2;k++){g.beginPath();let on=0;for(let i=0;i<=30;i++){const u=-1+i/15,th=u*2.1*d+k*Math.PI/n,v=Math.cos(th)>-.05;if(v){const q=[u*L,Math.sin(th)*rr];on?g.lineTo(...q):g.moveTo(...q);on=1;}else on=0;}g.stroke();}}g.restore();}
+const cv2t=(cv,d)=>{const a=cv.at(Math.max(0,d-6)),b=cv.at(Math.min(cv.L,d+6));return Math.atan2(b[1]-a[1],b[0]-a[0]);};
+const WIRE=curve([[570, 576], [572, 612], [568, 657], [556, 702], [556, 761], [565, 828], [583, 897], [608, 957], [640, 1003], [674, 1038], [704, 1062]].map(([x,y])=>at(x,y)));
+let XV=0,shockT=null,runT=null,cap0=0;
+/* ---- pacemakers and support devices share one stage: body view, heart view, and a per-step camera ---- */
+const pth=P=>curve(P.map(q=>at(...q)));
+const SVCL=[[690,402],[640,372],[600,358],[562,357],[500,370],[450,386],[445,412],[443,445]],BL2=pth(SVCL),
+ RVj=curve([[-.95,2.5],[-.95,1.4],[-.98,.78],[-.82,.32],[-.48,-.22],[-.12,-.70],[.14,-.97]]),RVf=curve([[-.86,-1.9],[-.93,-.8],[-.98,-.05],[-.93,.32],[-.68,.20],[-.36,-.28],[.12,-.97]]),RAl=curve([[-1.03,2.5],[-1.03,1.4],[-1.0,.80],[-.84,.62],[-.68,.80],[-.72,1.12]]),
+ AR=curve(ARC),FEMA=pcurve([[-.94,-2.95],[-.92,-2.6],[-.87,-2.25],[-.66,-1.78],[-.34,-1.22],[.05,-.76],[.21,0],[.42,.7],[.47,1.35],[.46,1.95]]),
+ IMC=curve([...ARC,[-.13,.95],[.06,.62],[.36,.12],[.66,-.38],[.80,-.66]]),ACN=pth([[618,1120],[615,1010],[597,960],[548,858],[516,806]]),VCH=curve([[-.86,-1.9],[-.93,-.8],[-1.0,-.02],[-.98,.72]]),RCH=curve([[-.93,2.5],[-.93,1.5],[-.93,1.02]]),
+ TBV=pth([[407,1075],[408,1150],[470,1172],[640,1168],[752,1120]]),TBA=pth([[846,968],[760,935],[665,1010],[618,1120]]),TBN=pth([[846,968],[930,840],[985,560],[900,250],[660,90],[470,60],[438,100]]);
+const camM=(p,j,q)=>{const c=MU[p].cam;if(q<=0)return 0;const k=j>=q?Math.ceil(q)-1:Math.floor(j+1e-6);return c[Math.max(0,Math.min(c.length-1,k))];};
+const dotTip=(p,r=10)=>{g.fillStyle='#fffaf2';g.beginPath();g.arc(...p,r,0,7);g.fill();g.fillStyle='#14346b';g.beginPath();g.arc(...p,r*.65,0,7);g.fill();};
+const flowOn=(cv,t,col,sp=150,gap=80,a=1)=>{g.save();g.globalAlpha*=a;for(let d=(t*sp)%gap;d<cv.L-6;d+=gap)arrow(cv,d,col);g.restore();};
+const beads=(cv,t,col,sp=120,gap=34,r=5.5)=>{for(let d=(t*sp)%gap;d<cv.L;d+=gap){g.fillStyle=col;g.beginPath();g.arc(...cv.at(d),r,0,7);g.fill();}};
+const pipe=(cv,d,w,a,c1,c2)=>{if(d<2)return;g.save();g.globalAlpha*=a;g.lineCap=g.lineJoin='round';for(const[k,c]of[[w+7,'#fffaf2'],[w,c1],[w*.34,c2]]){g.lineWidth=k;g.strokeStyle=c;lin(cv,0,d);g.stroke();}g.restore();};
+const ghostAo=()=>{g.save();g.lineCap='butt';for(const[w,c]of[[108,'rgba(120,24,24,.55)'],[98,'rgba(240,150,132,.80)']]){g.lineWidth=w;g.strokeStyle=c;lin(DESC,0,DESC.L);g.stroke();}g.restore();};
+const lead=(cv,d,w=8)=>{pipe(cv,d,w,1,'#46525e','#c3cdd6');if(d>2){const p=cv.at(d);g.fillStyle='#fffaf2';g.beginPath();g.arc(...p,w*1.25,0,7);g.fill();g.fillStyle='#2b2f36';g.beginPath();g.arc(...p,w*.8,0,7);g.fill();}};
+function can(x,y,k=1){g.save();g.translate(x,y);g.scale(k,k);const q=g.createLinearGradient(-40,-40,40,40);q.addColorStop(0,'#f4f7f9');q.addColorStop(.5,'#c3cdd6');q.addColorStop(1,'#8693a0');g.fillStyle=q;g.strokeStyle='#5d6974';g.lineWidth=3;g.beginPath();g.roundRect(-40,-34,80,74,26);g.fill();g.stroke();g.fillStyle='#b9cad8';g.beginPath();g.roundRect(-27,-33,54,20,8);g.fill();g.stroke();g.restore();}
+const bn=new Map();function beatNo(b){if(!bn.has(b)){let m=-1;for(const v of bn.values())m=Math.max(m,v);bn.set(b,m+1);if(bn.size>40)bn.delete(bn.keys().next().value);}return bn.get(b);}
+/* aortic pressure: plain, balloon pump, or Impella */
+function aoStrip(s,t){const x0=30,w=940,y0=1000,h=170,yy=p=>y0+h-16-(p-30)/95*(h-62);beats.forEach(b=>b<=t+.2&&beatNo(b));
+  const on=q=>runT!=null&&q>runT,ab=b=>s.proc==='iabp'&&on(b)&&beatNo(b)%(s.ratio||1)===0;
+  const val=q=>{let i=beats.length-1;while(i>0&&beats[i]>q)i--;const b=beats[i],nx=beats[i+1]??b+1.15,d=q-b,a=ab(b),pa=i>0&&ab(beats[i-1]);if(s.proc==='imp'){const m=on(q)?sm(0,2.5,q-runT):0,S=86+8*m,D=52+26*m;return d<.12?D+(S-D)*sm(0,.12,d):D+(S-D)*Math.exp(-(d-.12)*3.2);}
+    const S=pa?80:88,D=pa?43:52,L=nx-b;let y=d<.12?D+(S-D)*sm(0,.12,d):52+(S-52)*Math.exp(-(d-.12)*2.4);if(a&&d>.36){const u=(d-.36)/(L-.36);const p0=52+(S-52)*Math.exp(-.24*2.4);y=u<.26?p0+(108-p0)*sm(0,.26,u):u<.80?108-34*(u-.26)/.54:74-31*sm(.80,.99,u);}return y;};
+  g.save();g.beginPath();g.roundRect(x0,y0,w,h,16);g.fillStyle='rgba(255,250,244,.96)';g.fill();g.strokeStyle='#d9b9b0';g.lineWidth=2;g.stroke();g.clip();
+  g.fillStyle='#1c1a1a';g.font="700 30px 'Atkinson Hyperlegible',system-ui,sans-serif";g.textBaseline='middle';g.fillText('Aortic pressure',x0+20,y0+26);g.textAlign='right';g.fillStyle='#b3121f';const sup=on(t);g.fillText(sup?(s.proc==='iabp'?'Diastolic boost':'Higher mean, less pulse'):'Unassisted',x0+w-20,y0+26);
+  g.lineJoin='round';g.lineWidth=4.5;let pc='';for(let i=0;i<=470;i++){const q=t-4.6*(1-i/470);let k=beats.length-1;while(k>0&&beats[k]>q)k--;const c=ab(beats[k])&&q-beats[k]>.36?'#b3121f':'#14346b';if(c!==pc){if(pc){g.lineTo(x0+i*2,yy(val(q)));g.stroke();}g.strokeStyle=c;g.beginPath();pc=c;}g.lineTo(x0+i*2,yy(val(q)));}g.stroke();g.restore();}
+/* pump and oxygenator beside the bed */
+function circuit(a,run,t,vv){g.save();g.globalAlpha*=a;g.fillStyle='rgba(60,30,20,.18)';g.beginPath();g.roundRect(706,884,284,270,26);g.fill();g.fillStyle='#fffdf8';g.strokeStyle='#4b5663';g.lineWidth=3.5;g.beginPath();g.roundRect(702,876,284,270,26);g.fill();g.stroke();
+  pipe(pth([[752,1120],[766,1086],[790,1064]]),1e3,16,1,'#2f62b0','#8fb2e8');pipe(pth([[826,1030],[850,1016],[866,1000]]),1e3,16,1,'#7a3f86','#c9a0d0');
+  g.fillStyle='#e8edf1';g.strokeStyle='#4b5663';g.lineWidth=4;g.beginPath();g.arc(790,1050,46,0,7);g.fill();g.stroke();g.save();g.translate(790,1050);g.rotate(run?t*7:0);g.fillStyle='#6d8bb5';for(let i=0;i<4;i++){g.rotate(Math.PI/2);g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(12,-34,33,-20);g.quadraticCurveTo(18,-8,0,0);g.fill();}g.restore();
+  const q=g.createLinearGradient(850,0,960,0);q.addColorStop(0,'#4c6fb8');q.addColorStop(1,'#cf3038');g.fillStyle=q;g.beginPath();g.roundRect(846,926,112,132,14);g.fill();g.stroke();g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=3;for(let i=1;i<7;i++){g.beginPath();g.moveTo(846+i*16,936);g.lineTo(846+i*16,1048);g.stroke();}
+  g.fillStyle='#1c1a1a';g.font="700 33px 'Atkinson Hyperlegible',system-ui,sans-serif";g.textAlign='center';g.fillText('Pump',830,1130);g.fillText('Oxygenator',856,914);g.restore();}
+const MU={
+ tvp:{r:[3.4,4,3],cam:[0,1,1],k:'n',
+  l:(q,h)=>h?[RA,RV,['Pacing wire',...at(q.acc==='f'?400:480,q.acc==='f'?1040:200)]].slice(J>=2?1:0).concat(J>=2.3?[['External pacemaker',...at(200,330)]]:[]):[BL[q.acc==='f'?'fv':'j']],
+  body(s,t,A){const cv=BP.rhc[s.acc]||BP.rhc.j,u=Math.min(1,J);pipe(cv,cv.L*u,7,1,'#46525e','#c3cdd6');if(J>.01&&J<1)dotTip(cv.at(cv.L*u));port(cv,t,J>0);},
+  heart(s,t,tau){const cv=s.acc==='f'?RVf:RVj,d=cv.L*Math.max(.12,Math.min(1,J-1));if(J>=2){const a=sm(2,2.3,J);g.save();g.globalAlpha*=a;pipe(s.acc==='f'?pth([[130,300],[90,560],[150,900],[270,1180]]):pth([[170,170],[210,60],[260,20],[287,40]]),1e3,7,1,'#46525e','#c3cdd6');g.fillStyle='rgba(60,30,20,.2)';g.beginPath();g.roundRect(28,118,150,184,18);g.fill();g.fillStyle='#39424c';g.strokeStyle='#fffaf2';g.lineWidth=4;g.beginPath();g.roundRect(24,110,150,184,18);g.fill();g.stroke();g.fillStyle='#d6efd9';g.beginPath();g.roundRect(42,128,114,68,8);g.fill();g.fillStyle='#173b22';g.textAlign='center';g.textBaseline='middle';g.font="700 40px 'Atkinson Hyperlegible',system-ui,sans-serif";g.fillText('60',99,154);g.font="700 17px 'Atkinson Hyperlegible',system-ui,sans-serif";g.fillText('per minute',99,184);const f=s.pace&&tau<.14;for(const[x,c]of[[70,f?'#ffd257':'#77818b'],[128,'#77818b']]){g.fillStyle=c;g.beginPath();g.arc(x,238,14,0,7);g.fill();}g.restore();}lead(cv,d);},ecg:1},
+ ppm:{r:[3.4,3.6,3.2,3,3],cam:[0,1,1,0,1],k:'n',
+  l:(q,h)=>h?(J<2.05?[RA,RV,['Bottom lead',...at(500,160)]]:[['Top lead',...at(405,440)],['Bottom lead',...at(560,905)]]):J>=3?[['Pacemaker',...at(790,500)]]:[['Collarbone vein',...at(720,330)]],
+  body(s,t,A){const u=Math.min(1,J);if(J>=3){const a=sm(3.1,3.7,J);pipe(pth([[690,402],[712,425],[700,458]]),1e3,7,a,'#46525e','#c3cdd6');}lead(BL2,BL2.L*u,6);if(J>=3)lead(BL2,BL2.L,6);if(J<1){dotTip(BL2.at(BL2.L*u));port(BL2,t,1);}if(J>=3){const a=sm(3.1,3.8,J);g.save();g.globalAlpha*=a;g.strokeStyle='rgba(179,120,100,.6)';g.lineWidth=3;can(694,470+30*(1-a),.92);g.restore();}},
+  heart(s,t,tau){lead(RVj,RVj.L*Math.max(.12,Math.min(1,J-1)));if(J>2)lead(RAl,RAl.L*Math.min(1,J-2));},ecg:1},
+ iabp:{r:[3.8,2.6,5],cam:[0,1,1],k:'h',
+  l:(q,h)=>h?[['Balloon',...at(850,820)],['Aorta',...at(560,95)]]:[BL.fa],
+  body(s,t){const u=Math.min(1,J);tubeC(FEMA,0,FEMA.L*u,8,1);if(J>.01&&J<1)dotTip(FEMA.at(FEMA.L*u));port(FEMA,t,J>0);},
+  heart(s,t,tau,ta){ghostAo();const L=DESC.L,d=L*Math.min(1,.15+.85*(J-1))*.97;tubeC(DESC,0,d,9,1);const on=J>=2.02,b=beats[Math.max(0,beats.findIndex(x=>x>t)-1)],as=on&&runT!=null&&b>runT&&beatNo(b)%(s.ratio||1)===0,inf=as?sm(.36,.46,tau)*sm(.03,.13,ta):0,a0=d-L*.62,a1=d-L*.05;
+   if(a1>10){const N=36,lf=[],rt=[];for(let i=0;i<=N;i++){const q=Math.max(0,a0)+(a1-Math.max(0,a0))*i/N,p=DESC.at(q),an=cv2t(DESC,q),e=Math.pow(Math.max(0,1-Math.abs(2*i/N-1)**6),.5)*(8+31*inf);lf.push([p[0]-Math.sin(an)*e,p[1]+Math.cos(an)*e]);rt.push([p[0]+Math.sin(an)*e,p[1]-Math.cos(an)*e]);}g.fillStyle='rgba(176,214,242,.93)';g.strokeStyle='#14346b';g.lineWidth=3.5;g.beginPath();[...lf,...rt.reverse()].forEach(p=>g.lineTo(...p));g.closePath();g.fill();g.stroke();}
+   if(as&&inf>.4)flowOn(AR,tau,'#b51f28',420,130,inf);},ao:1},
+ imp:{r:[3.8,4.2,5],cam:[0,1,1],k:'v',
+  l:(q,h)=>h?[['Heart pump',...at(250,300)],['Left ventricle',.98,-.95],['Aorta',...at(560,95)]]:[BL.fa],
+  body(s,t){const cv=BP.cath.f,u=Math.min(1,J);tubeC(cv,0,cv.L*u,8,1);if(J>.01&&J<1)dotTip(cv.at(cv.L*u));port(cv,t,J>0);},
+  heart(s,t,tau){const L=IMC.L,f=Math.max(0,Math.min(1,J-1)),d=L*(.30+.70*f),run=J>=2.02,seg=(a,b,w,c)=>{if(b<=0)return;g.lineWidth=w;g.strokeStyle=c;lin(IMC,Math.max(0,a),Math.max(1,b));g.stroke();};
+   g.save();g.lineCap=g.lineJoin='round';tubeC(IMC,0,Math.max(0,d-330),10,1);seg(d-335,d-290,33,'#fffaf2');seg(d-335,d-290,25,'#46525e');seg(d-275,d-34,27,'#fffaf2');seg(d-275,d-34,19,'#8fa1b3');seg(d-275,d-34,6,'#dfe8f0');g.lineCap='butt';for(const[a,b]of[[d-284,d-262],[d-44,d-22]]){seg(a,b,27,'#fffaf2');seg(a,b,20,'#1d2b3e');}g.lineCap='round';
+   const e=IMC.at(d-20),an=cv2t(IMC,d-20);g.translate(...e);g.rotate(an);for(const[w,c]of[[13,'#fffaf2'],[7,'#14346b']]){g.lineWidth=w;g.strokeStyle=c;g.beginPath();g.moveTo(0,0);g.lineTo(24,0);g.arc(24,-13,13,Math.PI/2,-Math.PI*.75,true);g.stroke();}g.restore();
+   if(run){for(let i=0;i<9;i++){const u=(t*1.5+i/9)%1,p=IMC.at(d-34-u*235);g.fillStyle='#d3202c';g.strokeStyle='#fffaf2';g.lineWidth=1.5;g.beginPath();g.arc(...p,6.5,0,7);g.fill();g.stroke();}
+    const R=IMUP;flowOn(R,t,'#b51f28',190,95);for(let i=0;i<8;i++){const u=1-((t*.9+i/8)%1),th=i*.785+.3,p=IMC.at(d-33);g.globalAlpha=1-u;g.fillStyle='#d3202c';g.beginPath();g.arc(p[0]+Math.cos(th)*u*70,p[1]+Math.sin(th)*u*70,5.5,0,7);g.fill();}g.globalAlpha=1;}},ao:1},
+ ecmo:{r:[3.6,2.6,3.4,3],cam:[0,0,0,1],k:'e',
+  l:(q,h)=>h?(q.ec==='vv'?[['Blood out',...at(420,1060)],['Blood back',...at(440,110)]]:[['Blood out',...at(420,1060)],['Retrograde flow',...at(850,900)]]):[['Blood out',...at(255,1010)]].concat(J>=1?[q.ec==='vv'?['Blood back',...at(265,150)]:['Blood back',...at(700,800)]]:[]),
+  body(s,t){const V=BP.rhc.f,vv=s.ec==='vv',Rr=vv?BP.rhc.j:ACN,u=Math.min(1,J),w=Math.max(0,Math.min(1,J-1)),c=sm(2,2.45,J),run=J>=2.45;
+   pipe(V,V.L*u,11,1,'#2f62b0','#8fb2e8');if(J<1)dotTip(V.at(V.L*u),12);if(J<2)port(V,t,J>0);if(J>=1){pipe(Rr,Rr.L*w,11,1,'#b51f28','#f09a94');if(J<2){dotTip(Rr.at(Rr.L*w),12);port(Rr,t,1);}}
+   if(J>=2){const Q=vv?TBN:TBA;pipe(TBV,TBV.L*c,16,1,'#2f62b0','#8fb2e8');circuit(c,run,t,vv);pipe(Q,Q.L*c,16,1,'#c5242e','#f3a49c');if(run){const rv={L:V.L,at:d=>V.at(V.L-d)};beads(rv,t,'#dfeaff');beads(TBV,t,'#dfeaff');beads(Q,t,'#ffe3de');beads(Rr,t,'#ffe3de');}}},
+  heart(s,t){const vv=s.ec==='vv';pipe(VCH,1e4,26,1,'#2f62b0','#8fb2e8');for(let i=0;i<4;i++){const p=VCH.at(VCH.L-14-i*30);g.fillStyle='#10244a';g.beginPath();g.arc(...p,6,0,7);g.fill();}const down={L:VCH.L,at:d=>VCH.at(VCH.L-d)};beads(down,t,'#dfeaff',150,42,6);
+   if(vv){pipe(RCH,1e4,24,1,'#c5242e','#f3a49c');beads(RCH,t,'#ffe3de',150,42,6);flowOn(RTC,t,'#b51f28',170,105);}else{ghostAo();flowOn(DESC,t,'#b51f28',170,95);flowOn(AR,t,'#b51f28',130,105);}}}};
+const IMUP=curve([[-.20,1.22],[-.22,1.55],[-.02,2.0],[.35,2.13],[.72,1.86],[.88,1.3]]),RTC=curve([[-.88,.95],[-.80,.32],[-.45,-.15],[-.18,-.34],[-.06,.1],[-.05,.7],[.06,1.2],[.30,1.55],[.78,1.76],[1.34,1.83]]);
+function multi(s,t,tau,ta,dt){
+  const m=MU[s.proc],goal=s.j1;if(J<2)runT=null;
+  if(paused&&!dt){J=goal;CAM=camM(s.proc,J,goal);if(J>=2.02&&runT==null)runT=-1e9;}
+  else{const want=camM(s.proc,J,goal);CAM+=Math.sign(want-CAM)*Math.min(Math.abs(want-CAM),dt/1.4);
+    if(J<goal){const k=Math.min(m.r.length-1,Math.floor(J+1e-6));if(CAM===m.cam[k])J=Math.min(goal,J+dt/m.r[k]);}else J=goal;if(goal-J<1e-5)J=goal;
+    if(J>2.02&&runT==null)runT=t;
+    if(s.loop&&J>=goal){held+=dt;if(held>2.8){held=0;J=s.j0;CAM=camM(s.proc,J,goal);}}}
+  if((s.pace||0)!==cap0){cap0=s.pace||0;if(s.hb!=null)VP=VP.filter(b=>b.t<=t);if(!VP.length)VP=[{t:t-.6}];if(s.pace)VP.push({t:t+.4,pc:1});}
+  const cl='m'+(CAM<.6?0:1)+Math.floor(J+1e-6)+(J>=2.3)+(J>2.05);if(cl!==camLab){camLab=cl;labelsDraw();}
+  const z=sm(0,1,CAM),S=4**z,FX=507.5,FY=485,pump=tau<.42?Math.sin(Math.PI*tau/.42):0;
+  if(CAM<1){g.save();const A=1-sm(.45,.95,CAM),ar=s.proc==='iabp'||s.proc==='imp',bo=s.proc==='ecmo';g.setTransform(S,0,0,S,FX*(1-S),FY*(1-S));g.globalAlpha=A;g.drawImage(IM.body,0,0,1000,1190);g.globalAlpha=A*(ar?.28:1);g.drawImage(IM.bv,0,0);g.globalAlpha=A*(ar||bo?1:.28);g.drawImage(IM.ba,0,0);g.globalAlpha=A;const k=1-.02*pump;g.drawImage(IM.x0,380.6+125*(1-k),363.75+149*(1-k),250*k,297.5*k);m.body(s,t,A);g.restore();}
+  if(CAM>.3){const k=S/4,b=m.k==='e'?(s.ec==='vv'?'n':'h'):m.k,K={n:KN,h:KH,v:KV}[b],lp=s.hb!=null?[...AP_].reverse().find(q=>q.t<=t):null,tp=lp?t-lp.t:9;
+    const f=lp?(tp<.24&&tau>.54?pick(KKN,tp):pick(K,tau)):b!=='h'&&ta<.24&&tau+ta>.71?pick({n:KKN,v:KKV}[b],.24-ta):pick(K,tau);
+    g=bg;g.globalAlpha=1;g.clearRect(0,0,1000,1190);mix(f);
+    if(lp){TOP.forEach(q=>trail(q,tp/.26));glow(X(-1),Y(-1,1.22),26+16*Math.max(0,1-Math.abs(tp-.04)*9),.9);}
+    g=g0;g.save();g.globalAlpha=sm(.35,.8,CAM);g.setTransform(k,0,0,k,FX*(1-S)+380.6*S,FY*(1-S)+363.75*S);g.drawImage(buf,0,0);m.heart(s,t,tau,ta);
+    if(s.pace){const u=tau+.10;if(u<.42){PACE.forEach(q=>trail(q,u/.28,10));glow(X(.14),Y(.14,-.97),44,1-u/.42);}if(s.pace===2&&tp<.3)glow(...RAl.at(RAl.L),40,1-tp/.3);}
+    g.restore();}
+  if(CAM>=1){if(m.ecg)strip(s,t);else if(m.ao&&J>=1.98)aoStrip(s,t);}}
+
+/* TEE, then a synchronized shock */
+const TP=curve([[500,40],[500,150],[499,250],[506,350],[517,470]].map(q=>at(...q))),TH=curve([[548,-20],[560,110],[592,240],[636,350],[662,432]].map(q=>at(...q)));
+const camT=(j,q)=>j<1||q<=1?0:j<3||q===3?1:j<5||q<=5?0:1;
+function pads(a,sh){for(const[x,y,an,c2]of[[418,380,-.12,[[380,420],[330,560],[345,700]]],[622,545,.22,[[650,600],[640,680],[600,760]]]]){g.save();g.globalAlpha*=a;g.lineCap='round';for(const[w,c]of[[9,'#fffaf2'],[5,'#4b5663']]){g.lineWidth=w;g.strokeStyle=c;g.beginPath();g.moveTo(x,y);g.bezierCurveTo(...c2.flat());g.stroke();}
+  g.translate(x,y);g.rotate(an);if(sh>0){const w=g.createRadialGradient(0,0,10,0,0,120);w.addColorStop(0,`rgba(255,214,90,${.9*sh})`);w.addColorStop(1,'rgba(255,214,90,0)');g.fillStyle=w;g.beginPath();g.arc(0,0,120,0,7);g.fill();}
+  g.fillStyle='rgba(60,30,20,.2)';g.beginPath();g.roundRect(-36,-46,76,100,20);g.fill();g.fillStyle='#f7f9fb';g.strokeStyle='#4b5663';g.lineWidth=3.5;g.beginPath();g.roundRect(-38,-50,76,100,20);g.fill();g.stroke();g.fillStyle='#d9e2ea';g.beginPath();g.roundRect(-27,-39,54,78,12);g.fill();
+  g.fillStyle='#b3121f';g.beginPath();g.moveTo(6,-24);g.lineTo(-13,4);g.lineTo(-1,4);g.lineTo(-6,24);g.lineTo(13,-5);g.lineTo(1,-5);g.closePath();g.fill();g.restore();}}
+function tee(s,t,tau,ta,dt){
+  const goal=s.j1;if(J<4.7)shockT=null;
+  if(paused&&!dt){J=goal;CAM=camT(J,goal);}
+  else{const want=camT(J,goal);CAM+=Math.sign(want-CAM)*Math.min(Math.abs(want-CAM),dt/1.4);
+    if(J<goal){const k=Math.min(5,Math.floor(J+1e-6)),need=[-1,1,1,0,0,1][k];if(need<0||CAM===need){let n=J+dt/[3.4,2.6,5,2.2,3.6,2.6][k];
+      if(J<=4.7&&n>4.7&&shockT==null){n=4.7;if(tau<dt*1.6){shockT=t;beats=beats.filter(b=>b<=t);beats.push(t+1.35);n=4.701;}}J=goal-n<1e-5?goal:n;}}
+    else if(J>goal)J=goal;
+    if(s.loop&&J>=goal){held+=dt;if(held>2.8){held=0;J=s.j0;CAM=camT(J,goal);}}}
+  const cl=(CAM<.6?0:1)+(J>=3?8:0)+(s.lens?4:0)+(J>3.9?16:0);if(cl!==camLab){camLab=cl;labelsDraw();}
+  const z=sm(0,1,CAM),S=4**z,FX=507.5,FY=485,pump=tau<.42?Math.sin(Math.PI*tau/.42):0;
+  if(CAM<1){g.save();const A=1-sm(.45,.95,CAM);g.setTransform(S,0,0,S,FX*(1-S),FY*(1-S));g.globalAlpha=A;g.drawImage(IM.body,0,0,1000,1190);g.globalAlpha=A*.28;g.drawImage(IM.bv,0,0);g.drawImage(IM.ba,0,0);
+    const u=J<3?Math.min(1,J):1-sm(3,3.55,J);if(u>.01){tubeC(TP,0,TP.L*u,11,A);if(J<1){const q=TP.at(TP.L*u);g.globalAlpha=A;g.fillStyle='#fffaf2';g.beginPath();g.arc(...q,11,0,7);g.fill();g.fillStyle='#14346b';g.beginPath();g.arc(...q,7.5,0,7);g.fill();}}
+    g.globalAlpha=A;const k=1-.02*pump;g.drawImage(IM.x0,380.6+125*(1-k),363.75+149*(1-k),250*k,297.5*k);
+    if(u>.7&&J>=.7){g.globalAlpha=A;tubeC(TP,TP.L*.70,TP.L*u,11,A*.42);}
+    const pa=sm(3.3,3.8,J);if(pa>0){g.globalAlpha=A;const sh=shockT==null?0:Math.max(0,1-(t-shockT)/.55);if(sh>0){const w=g.createRadialGradient(515,465,10,515,465,190);w.addColorStop(0,`rgba(255,240,180,${.95*sh})`);w.addColorStop(1,'rgba(255,214,90,0)');g.fillStyle=w;g.beginPath();g.arc(515,465,190,0,7);g.fill();}pads(pa,sh);}
+    g.restore();}
+  if(CAM>.3){const k=S/4,KK=!s.af&&ta<.24&&tau+ta>.71,f=KK?pick(KKN,.24-ta):pick(KN,tau);
+    g=bg;g.globalAlpha=1;g.clearRect(0,0,1000,1190);mix(f);
+    if(s.af&&tau>.56){g.globalAlpha=.5+.5*Math.sin(t*38);g.drawImage(IM.n1,0,0);g.globalAlpha=1;}
+    if(s.clot)patch('c3',1,785,325,140,115);
+    if(s.af)sparks(dt);else{const v=.42-ta,u0=t-beats[Math.max(0,beats.findIndex(b=>b>t)-1)],q0=v>0?v:u0+.42;TOP.forEach(q=>trail(q,q0/.26));LOW.forEach((q,j)=>trail(q,(q0-.40-j*.09)/.24,10));glow(X(-1),Y(-1,1.22),26+16*Math.max(0,1-Math.abs(q0-.04)*9),.9);}
+    g=g0;g.save();const A=sm(.35,.8,CAM);g.globalAlpha=A;g.setTransform(k,0,0,k,FX*(1-S)+380.6*S,FY*(1-S)+363.75*S);g.drawImage(buf,0,0);
+    const w=J<=1?0:Math.min(1,J-1)*(1-sm(3,3.5,J));
+    if(w>0){const p=TH.at(TH.L*w);if(J>=1.95){const fa=A*sm(1.95,2.1,J)*(.8+.2*Math.sin(t*5)),q=g.createRadialGradient(...p,10,...p,235);q.addColorStop(0,'rgba(60,130,230,.62)');q.addColorStop(1,'rgba(60,130,230,.05)');g.globalAlpha=fa;g.fillStyle=q;g.beginPath();g.moveTo(...p);g.arc(...p,235,-.86,.22);g.closePath();g.fill();}
+      tubeC(TH,0,TH.L*w,21,A*.62);g.globalAlpha=A;g.fillStyle='#fffaf2';g.beginPath();g.arc(...p,19,0,7);g.fill();g.fillStyle='#14346b';g.beginPath();g.arc(...p,14,0,7);g.fill();g.fillStyle='#9fc0ee';g.beginPath();g.arc(p[0]+4,p[1]-3,5,0,7);g.fill();}
+    g.restore();if(s.lens&&CAM>=1)lens(808,372,true,(x,y,R)=>echo(x,y,R,t,tau,s));}
+  if(J>=3&&(goal>3||J>3))strip(s,t);}
+/* the ultrasound picture: left atrium on top, appendage to the right */
+const EC={};function echoImg(cl){if(EC[cl])return EC[cl];const n=460,o=document.createElement('canvas');o.width=o.height=n;const q=o.getContext('2d'),d=q.createImageData(n,n);let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647,N=Array.from({length:n*n},rnd);
+  const el=(u,v,a,b,c,e)=>(Math.hypot((u-a)/c,(v-b)/e)-1)*Math.min(c,e),cap=(u,v,a,b,c,e,r1,r2)=>{const x=u-a,y=v-b,p=c-a,w=e-b,h=Math.max(0,Math.min(1,(x*p+y*w)/(p*p+w*w)));return Math.hypot(x-p*h,y-w*h)-(r1+(r2-r1)*h);};
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const u=i/n*2-1,v=j/n*2-1,av=v+1.02,rr=Math.hypot(u,av),an=Math.abs(Math.atan2(u,av)),k=(j*n+i)*4;let I=0;
+    if(an<.80&&rr<1.93){const D=Math.min(el(u,v,-.12,-.40,.52,.33),cap(u,v,.26,-.26,.60,.14,.15,.125)+.008*Math.sin(u*30+v*26),cap(u,v,.30,-.56,.86,-.46,.085,.085),el(u,v,-.16,.66,.40,.56),cap(u,v,-.16,-.1,-.16,.2,.27,.27));
+      const a2=i>1&&j>1&&i<n-2&&j<n-1?Math.min(1,Math.max(0,((N[j*n+i]+N[j*n+i-1]+N[j*n+i+1]+N[(j-1)*n+i]+N[(j+1)*n+i]+N[j*n+i+2]+N[j*n+i-2])/7-.5)*1.7+.5)):.5,band=.5+.5*Math.sin(rr*62+Math.sin(an*9)*2);
+      I=D<0?.04+.10*a2*a2:(.30+.55*a2*(.6+.4*band))*(1-.45*Math.min(1,D*2.2))+.62*Math.exp(-D*D/.0009);
+      if(cl){const B=Math.hypot((u-.56)/1.15,v-.085)-.105+.016*Math.sin(u*40)*Math.cos(v*37);if(B<0&&D<.03)I=.42+.42*a2;}
+      I*=1-.30*Math.max(0,rr-1)*1.0;I*=Math.min(1,(.80-an)*18)*Math.min(1,(1.93-rr)*20);}
+    I=Math.max(0,Math.min(1,I))*255;d.data[k]=I*.97;d.data[k+1]=I*.98;d.data[k+2]=I;d.data[k+3]=255;}
+  q.putImageData(d,0,0);return EC[cl]=o;}
+function echo(cx,cy,R,t,tau,s){const o=R*1.0,w=s.af?.006*Math.sin(t*36):0,P=(u,v)=>[cx+u*o,cy+v*o];g.fillStyle='#07080a';g.fillRect(cx-R,cy-R,R*2,R*2);g.imageSmoothingEnabled=true;g.drawImage(echoImg(s.clot?1:0),cx-o*(1+w),cy-o*(1-w),o*2*(1+w),o*2*(1-w));
+  const op=tau<.40?0:Math.min(1,(tau-.40)*7);g.save();g.lineCap='round';g.lineWidth=R*.028;g.strokeStyle='rgba(238,242,246,.9)';for(const k of[-1,1]){g.beginPath();g.moveTo(...P(-.16+k*.29,.02));g.quadraticCurveTo(...P(-.16+k*(.17+.09*op),.10+.05*op),...P(-.16+k*(.012+.17*op),.13+.17*op));g.stroke();}
+  if(labels){g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.font=`700 ${Math.max(27,R*.115)|0}px 'Atkinson Hyperlegible',system-ui,sans-serif`;for(const[x,u,v]of[['LA',-.14,-.44],[ex?'LAA':'Pouch',.50,-.10]].concat(s.clot?[['Thrombus',.40,.36]]:[])){g.strokeStyle='#07080a';g.lineWidth=7;g.strokeText(x,...P(u,v));g.fillStyle=x==='Thrombus'?'#ffd257':'#fff';g.fillText(x,...P(u,v));}}g.restore();}
+function proc(s,t,tau,ta,dt){
+  if(MU[s.proc]){multi(s,t,tau,ta,dt);return;}
+  if(s.proc==='dccv'){tee(s,t,tau,ta,dt);return;}
+  const C=PC[s.proc],cath=!!C.a,acc=s.acc==='both'?null:s.acc,side=s.side||'L',goal=acc?s.j1:0;
+  /* move the tip, waiting at the heart while the camera zooms in */
+  if(paused&&!dt){J=goal;CAM=J>1?1:0;XR=s.xr?1:0;XV=s.proc==='pvi'&&J>=3?1:0;}
+  else{const want=J>=1&&goal>1?1:J<1||goal<=1?0:CAM;CAM+=Math.sign(want-CAM)*Math.min(Math.abs(want-CAM),dt/1.5);
+    if(J<goal){if(J<1)J=Math.min(1,goal,J+dt/4.6);else if(CAM>=1)J=Math.min(goal,Math.max(1.001,J)+dt/(J>=2?C.sec[Math.min(C.sec.length-1,Math.floor(J-2+1e-6))]:s.proc==='rhc'?7:s.proc==='cath'||s.proc==='pci'?3:4.2));}
+    else if(J>goal)J=Math.max(goal,J-dt*(C.sec?1.6:.33));
+    const wx=s.xr&&J>=goal?1:0;if(wx&&!XR)DY=t;XR+=Math.sign(wx-XR)*Math.min(Math.abs(wx-XR),dt/.7);
+    const wv=s.proc==='pvi'&&J>2.15?1:0;XV+=Math.sign(wv-XV)*Math.min(Math.abs(wv-XV),dt/1);
+    if(s.loop&&J>=goal){held+=dt;if(held>2.8){held=0;J=s.j0;CAM=J>=1?1:0;}}}
+  const cl=(CAM<.6?0:1)+(XV>.5?2:0)+(s.lens&&J>=1.01?4:0);if(cl!==camLab){camLab=cl;labelsDraw();}
+  const z=sm(0,1,CAM),S=4**z,FX=507.5,FY=485,pump=tau<.42?Math.sin(Math.PI*tau/.42):0,q=J-2;
+  if(CAM<1){g.save();g.globalAlpha=1-sm(.45,.95,CAM);const A=g.globalAlpha;g.setTransform(S,0,0,S,FX*(1-S),FY*(1-S));
+    g.drawImage(IM.body,0,0,1000,1190);g.globalAlpha=A*(cath?.28:1);g.drawImage(IM.bv,0,0);g.globalAlpha=A*(cath?1:.28);g.drawImage(IM.ba,0,0);g.globalAlpha=A;
+    const k=1-.02*pump;g.drawImage(IM.x0,380.6+125*(1-k),363.75+149*(1-k),250*k,297.5*k);
+    const L=bodyC(s);if(acc){const cv=L[acc];tubeC(cv,0,cv.L*Math.min(1,J),7,A);if(J>.01&&J<1){const q=cv.at(cv.L*J);g.fillStyle='#fffaf2';g.beginPath();g.arc(...q,10,0,7);g.fill();g.fillStyle=s.proc==='rhc'?'#f0b92c':'#14346b';g.beginPath();g.arc(...q,6.5,0,7);g.fill();}port(cv,t,1);}
+    else Object.values(L).forEach(cv=>port(cv,t,0));
+    g.restore();}
+  if(CAM>.3){const k=S/4;
+    g=bg;g.globalAlpha=1;g.clearRect(0,0,1000,1190);base(s,t,tau,ta,q,dt);g=g0;
+    g.save();g.globalAlpha=sm(.35,.8,CAM);g.setTransform(k,0,0,k,FX*(1-S)+380.6*S,FY*(1-S)+363.75*S);g.drawImage(buf,0,0);
+    const cv=acc&&heartC(s,acc,side);
+    if(cv){const f0=f0of(s,acc,side,cv),fr=J<=1?f0:f0+(1-f0)*Math.min(1,J-1),d=cv.L*fr,A=g.globalAlpha;
+      if(s.proc==='cath')tubeC(cv,0,d,12,A*.92);
+      else if(s.proc==='rhc'){const h=cv.L*(tipF(acc,'ra')-.03);tubeC(cv,0,Math.min(h,d),12,A*.62);tubeC(cv,h,d,12,A*.95);
+        const[x,y]=cv.at(d),b=17+(tau<.42?2*pump:0);const w=g.createRadialGradient(x-5,y-6,2,x,y,b);w.addColorStop(0,'#fff6cf');w.addColorStop(1,'#eab32a');g.fillStyle=w;g.strokeStyle='#fffaf2';g.lineWidth=4;g.beginPath();g.arc(x,y,b,0,7);g.fill();g.stroke();}
+      else HOOK[s.proc](s,t,tau,q,A,cv,d,f0,dt);
+      if(s.proc==='cath'&&J>=2&&!s.xr){const[x,y]=cv.at(d),k=(t*.7)%1;g.strokeStyle='#14346b';g.lineWidth=5;g.globalAlpha=A*(1-k);g.beginPath();g.arc(x,y,14+34*k,0,7);g.stroke();}}
+    g.restore();}
+  if(XR>0&&cath)cine(s,t,tau,side,acc);
+  if(s.wave&&CAM>=1)pstrip(s,t,acc);}
+/* the beating heart behind each procedure */
+function base(s,t,tau,ta,q,dt){
+  const k=PC[s.proc].k,K={x:KX,n:KN,b:KB,v:KV}[k],KK={n:KKN,b:KKB,v:KKV}[k],f=KK&&!s.af&&ta<.24&&tau+ta>.71?pick(KK,.24-ta):pick(K,tau),pump=tau<.42?Math.sin(Math.PI*tau/.42):0;
+  if(XV<1){mix(f);
+    if(s.af&&tau>.56&&q<1){g.globalAlpha=.5+.5*Math.sin(t*38);g.drawImage(IM.n1,0,0);g.globalAlpha=1;}
+    if(s.proc==='tavr'){const e=sm(1.75,2.15,q);sheet('s3',f);if(e>0)sheet('t',f,e);}
+    if(s.proc==='teer'){const e=sm(1.35,1.75,q);if(e<1)sheet('f',f);if(e>0)sheet('k',f,e);const m=1-.8*e;jet(.82-.06*e,.40,.52+.3*e,1.10,4+9*m,14+56*m,.88*pump*Math.min(1,.45+m));}
+    if(s.proc==='laao'){const e=sm(.75,1,q);if(e>0)patch('d1',e,725,320,165,160);}
+    if(s.af&&XV<.2)sparks(dt);}
+  if(XV>0){g.globalAlpha=XV;const r=pick(KR,tau);g.drawImage(IM[r[0]],0,0);if(r[2]>0&&r[0]!==r[1]){g.globalAlpha=XV*r[2];g.drawImage(IM[r[1]],0,0);}g.globalAlpha=1;}}
+/* veins cross behind the aorta, so that stretch of the tube is drawn faint */
+function venous(cv,d,A,fade=1){const n=k=>fz[k+cv.L]??=near(cv,...{a:[-1.0,.1],b:[-.48,.73],c:[.30,.80]}[k])*cv.L,a=n('a'),b=n('b'),c2=n('c');A*=fade;if(A<=0)return;tubeC(cv,0,Math.min(d,a),12,A*.6);tubeC(cv,a,Math.min(d,b),12,A*.95);tubeC(cv,b,Math.min(d,c2),12,A*.33);tubeC(cv,c2,d,12,A*.95);}
+const HOOK={
+ pci(s,t,tau,q,A,cv,d,f0,dt){
+  tubeC(cv,0,d,12,A*.92);
+  const out=sm(3.2,3.9,q),w=Math.min(1,Math.max(0,q))*(1-out);
+  if(w>.01){g.save();g.lineCap='round';for(const[k,c2]of[[8,'#fffaf2'],[4,'#2b2f36']]){g.lineWidth=k;g.strokeStyle=c2;lin(WIRE,0,WIRE.L*w);g.stroke();}g.restore();}
+  const l=WL(),b=q>1?l*Math.min(1,q-1)*(1-out):0,e=sm(2.1,2.9,q)*(1-sm(3.02,3.3,q));
+  if(q>2.1)mesh(...WIRE.at(l),cv2t(WIRE,l),24,5+6*sm(2.1,2.9,q),'#5d6974',A,3);
+  if(b>2){const[x,y]=WIRE.at(b);g.save();g.translate(x,y);g.rotate(cv2t(WIRE,b));g.fillStyle='rgba(160,205,240,.92)';g.strokeStyle='#14346b';g.lineWidth=2.5;g.beginPath();g.ellipse(0,0,27,5+7*e,0,0,7);g.fill();g.stroke();g.restore();}
+  if(q>=0&&!s.xr)lens(553,745,false,(x,y,R)=>inside(x,y,R,q,tau,dt));},
+ tavr(s,t,tau,q,A,cv,d){
+  const out=sm(2.05,3,q),D=d*(1-out*.62),fv=(fz.tv??=near(cv,.075,.60)),pos=Math.min(cv.L*fv,Math.max(0,d-cv.L*(1-fv)));
+  tubeC(cv,0,Math.max(0,q>2?Math.min(D,cv.L):pos),15,A*(1-sm(.75,1,out)));
+  if(q<2.05&&d>pos){g.save();g.lineCap='round';for(const[k,c2]of[[9,'#fffaf2'],[4.5,'#2b2f36']]){g.lineWidth=k;g.strokeStyle=c2;lin(cv,pos,d);g.stroke();}g.restore();}
+  const e=sm(1.05,1.75,q),f=1-sm(1.8,2.1,q);
+  if(f>0){const set=sm(-.02,.02,q),[x,y]=cv.at(pos),an=cv2t(cv,pos),X1=X(.075),Y1=Y(.075,.63);g.save();g.globalAlpha=A*f;const xx=x+(X1-x)*set,yy=y+(Y1-y)*set,aa=set>.5?1.17:an;
+   if(e>0){g.save();g.translate(xx,yy);g.rotate(aa);g.fillStyle='rgba(165,208,240,.75)';g.strokeStyle='#14346b';g.lineWidth=2;g.beginPath();g.ellipse(0,0,60,9+43*e,0,0,7);g.fill();g.stroke();g.restore();}
+   mesh(xx,yy,aa,44,10+44*e,'#5d6974');g.restore();}
+  if(q>=-1&&s.lens)lens(X(.09),Y(.09,.58),false,(x,y,R)=>{const o=tau<.06?0:tau<.12?(tau-.06)/.06:tau<.36?1:tau<.44?1-(tau-.36)/.08:0,e2=sm(1.75,2.05,q);if(e2<1)face(x,y,R,3,o);if(e2>0){g.save();g.beginPath();g.arc(x,y,R*(.2+.85*e2),0,7);g.clip();face(x,y,R,4,o);g.restore();}
+    if(e>0&&e2<1){g.fillStyle=`rgba(165,208,240,${.85*(1-e2)})`;g.strokeStyle='#14346b';g.lineWidth=3;g.beginPath();g.arc(x,y,R*(.1+.58*e),0,7);g.fill();g.stroke();}});},
+ laao(s,t,tau,q,A,cv,d){
+  const out=sm(1.05,2,q),e=sm(.15,.8,q);venous(cv,d*(1-.75*out),A,1-sm(.8,1,out));
+  const f=1-sm(.75,1,q);if(q>0&&f>0){g.save();g.globalAlpha=A*f;mesh(787,416,-.52,30,7+36*e,'#5d6974');g.restore();}},
+ teer(s,t,tau,q,A,cv,d){
+  const out=sm(2.05,3,q),e=sm(.9,1.5,q);venous(cv,d*(1-.7*out),A,1-sm(.8,1,out));
+  const f=1-sm(1.4,1.75,q);if(q>-.12&&f>0){const x=X(.785),y=Y(.785,.24);g.save();g.globalAlpha=A*f;g.translate(x,y);g.lineCap='round';const a=.18+.95*sm(0,.4,q)*(1-e);for(const[w,c2]of[[14,'#fffaf2'],[8.5,'#5d6974'],[3,'#e4ebf1']]){g.lineWidth=w;g.strokeStyle=c2;for(const k of[-1,1]){g.beginPath();g.moveTo(0,14);g.lineTo(k*46*Math.sin(a),14-46*Math.cos(a));g.stroke();}}g.restore();}},
+ pvi(s,t,tau,q,A,cv,d){
+  if(XV<1)venous(cv,d,A*(1-XV));if(XV>0){g.save();g.globalAlpha=A*XV;ablate(s,t,q,s.en||'rf');g.restore();}}};
+let wl;const WL=()=>{if(wl)return wl;let m=1e9;for(let i=0;i<=300;i++){const q=WIRE.at(WIRE.L*i/300),d=Math.hypot(q[0]-553,q[1]-745);if(d<m){m=d;wl=WIRE.L*i/300;}}return wl;};
+/* close-up inside the artery while the stent goes in */
+function inside(cx,cy,R,q,tau,dt){
+  const o=R*1.05,e=sm(2.1,2.9,q),p=.86-.78*e,gone=sm(3.02,3.9,q),done=sm(2.95,3.35,q),c0=x=>((-.5+p*Math.exp(-x*x/.13)*.64)+(.5-p*Math.exp(-x*x/.11)*.36))/2,hw=x=>(1-p*Math.exp(-x*x/.13)*.64-p*Math.exp(-x*x/.11)*.36)/2;
+  const flow=q<2.05?.45:q<3.05?0:1.2;artery(cx,cy,R,p,0,done>=1,flow*(.55+.9*(tau>.35?1:.2)),dt);
+  if(done>0&&done<1){g.globalAlpha=done;g.drawImage(IM.art,3*640,640,640,640,cx-o,cy-o,o*2,o*2);g.globalAlpha=1;}
+  const P=(x,y)=>[cx+x*o,cy-y*o],line=(a,b,w,c2)=>{g.lineWidth=w;g.strokeStyle=c2;g.beginPath();for(let i=0;i<=40;i++){const x=a+(b-a)*i/40;g.lineTo(...P(x,c0(x)));}g.stroke();};
+  g.lineCap='round';const tip=q<1?-1.05+2.15*Math.max(0,q):1.1-2.3*gone,xb=q>1?(q<2?-1.55+1.55*sm(1,2,q):-1.75*gone):-2;
+  if(tip>-1){line(-1.1,tip,R*.045,'#fffaf2');line(-1.1,tip,R*.024,'#2b2f36');}
+  if(xb>-1.7){const ib=e*(1-sm(3.02,3.25,q)),L=.60,sh=[];for(let i=0;i<=30;i++){const u=-1+i/15,x=xb+u*L,r=Math.min(hw(x)*.97,.075+.42*ib)*Math.sqrt(Math.max(0,1-Math.abs(u)**7));sh.push([x,r]);}
+    line(-1.2,Math.max(-1.2,xb-.5),R*.075,'#fffaf2');line(-1.2,Math.max(-1.2,xb-.5),R*.05,'#14346b');
+    g.beginPath();sh.forEach(([x,r])=>g.lineTo(...P(x,c0(x)+r)));sh.reverse().forEach(([x,r])=>g.lineTo(...P(x,c0(x)-r)));g.closePath();g.fillStyle='rgba(150,200,238,.82)';g.strokeStyle='#14346b';g.lineWidth=3;g.fill();g.stroke();}
+  if(q>1&&done<1){const x=q<2.1?xb:0;if(x>-1.6)mesh(...P(x,c0(x)),0,.56*o,(q<2.1?.085:Math.min(.49,.085+.40*e))*o,'#6b7682',1-done);}}
+/* AFib ablation, seen from the back */
+const PV=[[[[62,412],[150,424],[236,436],[322,440]],0],[[[62,556],[150,526],[236,498],[322,470]],0],[[[880,402],[640,412],[440,434],[338,444]],1],[[[880,530],[640,502],[440,488],[338,474]],1]].map(([p,k])=>[curve(p.map(q=>at(...q))),k]);
+const GH=curve([[752,1000],[752,700],[748,560],[690,486],[560,462],[455,452],[360,452]].map(q=>at(...q))),RG=[[236,472,42,80],[418,464,42,80]];
+function ablate(s,t,q,en){
+  const pr=[Math.max(0,Math.min(1,q-1)),Math.max(0,Math.min(1,q-2))],end=sm(3.1,3.9,q),col={rf:'#8d2a1c',cryo:'#2f78c4',pfa:'#7a3fb8'}[en],hot={rf:'255,140,40',cryo:'120,200,255',pfa:'190,120,255'}[en],act=q>=1&&q<2?0:q>=2&&q<3?1:-1;
+  PV.forEach(([c2,k],i)=>{const u=((t*.8+i*.31)%1)*1.5,done=pr[k]>=.98;if(done){if(u<.62)trail(c2,Math.min(.6,u),8);}else trail(c2,u,9);});
+  RG.forEach(([x,y,rx,ry],k)=>{const n=26,m=en==='rf'?Math.floor(pr[k]*n):n,a=en==='rf'?1:sm(.15,.95,pr[k]);if(pr[k]<=0)return;
+    for(let i=0;i<m;i++){const th=-Math.PI/2+i/n*2*Math.PI;g.save();g.globalAlpha*=a;g.fillStyle='rgba(255,250,242,.9)';g.beginPath();g.arc(x+rx*Math.cos(th),y+ry*Math.sin(th),10,0,7);g.fill();g.fillStyle=col;g.beginPath();g.arc(x+rx*Math.cos(th),y+ry*Math.sin(th),7,0,7);g.fill();g.restore();}});
+  if(end<1){let tp=[330,452];if(act>=0){const[x,y,rx,ry]=RG[act],th=-Math.PI/2+pr[act]*2*Math.PI;tp=en==='rf'?[x+rx*Math.cos(th),y+ry*Math.sin(th)]:[x,y];}
+    g.save();g.globalAlpha*=1-end;const A=g.globalAlpha,L=GH.L;tubeC(GH,0,L*.62,12,A*.38);tubeC(GH,L*.62,L*.86,12,A*.9);
+    const a=GH.at(L*.86);g.globalAlpha=A;g.lineCap='round';for(const[w,c2]of[[23,'#fffaf2'],[14,'#14346b'],[4,'#9fc0ee']]){g.lineWidth=w;g.strokeStyle=c2;g.beginPath();g.moveTo(...a);g.quadraticCurveTo(355,a[1]-14,...tp);g.stroke();}
+    if(act>=0){if(en==='cryo'){g.fillStyle='rgba(150,210,250,.72)';g.strokeStyle='#2f78c4';g.lineWidth=3;g.beginPath();g.ellipse(...tp,38,66,0,0,7);g.fill();g.stroke();}
+      if(en==='pfa'){g.strokeStyle='#7a3fb8';g.lineWidth=5;for(let i=0;i<5;i++){g.save();g.translate(...tp);g.rotate(i*2*Math.PI/5+pr[act]*1.2);g.beginPath();g.ellipse(26,0,26,11,0,0,7);g.stroke();g.restore();}}
+      const f=en==='pfa'?(t*3%1<.35?1:0):.75+.25*Math.sin(t*14),[x,y]=tp,R=en==='rf'?34:96,w=g.createRadialGradient(x,y,0,x,y,R);w.addColorStop(0,`rgba(${hot},${.85*f})`);w.addColorStop(1,`rgba(${hot},0)`);g.fillStyle=w;g.beginPath();g.arc(x,y,R,0,7);g.fill();}
+    g.restore();}}
+/* atrial flutter: one signal circling the right atrium */
+const FLP=[[-.74,.30],[-.62,.52],[-.60,.86],[-.80,1.13],[-1.08,1.10],[-1.30,.84],[-1.30,.52],[-1.08,.30],[-.74,.30]],FLC=curve(FLP);
+function flutter(t){const u=((t/.3)%4)/4,uu=(t/.9)%1,L=FLC.L,n=34,h=uu*L;g.save();g.lineCap='round';g.strokeStyle='rgba(255,200,40,.28)';g.lineWidth=18;lin(FLC,0,L);g.stroke();
+  for(let i=n;i>=0;i--){const d=((h-i*7)%L+L)%L,a=1-i/n,p=FLC.at(d);g.fillStyle=`rgba(255,196,36,${a*.9})`;g.beginPath();g.arc(...p,4+7*a,0,7);g.fill();}
+  const p=FLC.at(h);glow(...p,38,1);const a2=Math.atan2(FLC.at((h+6)%L)[1]-p[1],FLC.at((h+6)%L)[0]-p[0]);g.translate(...p);g.rotate(a2);g.fillStyle='#b3121f';g.strokeStyle='#fffaf2';g.lineWidth=3;g.beginPath();g.moveTo(20,0);g.lineTo(-10,-14);g.lineTo(-4,0);g.lineTo(-10,14);g.closePath();g.fill();g.stroke();g.restore();}
+function scarLine(){for(let i=0;i<6;i++){const x=X(-1.0+.028*i),y=Y(-1.0+.028*i,.15+.048*i);g.fillStyle='#fffaf2';g.beginPath();g.arc(x,y,9.5,0,7);g.fill();g.fillStyle='#8d2a1c';g.beginPath();g.arc(x,y,6.5,0,7);g.fill();}}
+/* draining fluid from the sac */
+function drain(t,a,e){const o=paused?1:sm(0,1.2,e),P=[[100,1150],[190,1090],[290,1000],[372,962]],c2=curve(P.map(q=>at(...q)));tubeC(c2,0,c2.L*o,11,1);
+  if(o>=1&&a>0)for(let i=0;i<6;i++){const u=1-((t*.35+i/6)%1),p=c2.at(c2.L*u);g.fillStyle='#f2c24a';g.strokeStyle='#fffaf2';g.lineWidth=2;g.beginPath();g.arc(...p,6.5,0,7);g.fill();g.stroke();}
+  g.save();g.fillStyle='rgba(255,250,242,.95)';g.strokeStyle='#14346b';g.lineWidth=4;g.beginPath();g.roundRect(34,1040,92,124,16);g.fill();g.stroke();g.clip();const h=104*(1-a);g.fillStyle='#f2c24a';g.fillRect(36,1164-h,88,h);g.restore();}
+/* the moving X-ray picture, with dye filling and washing out */
+function cine(s,t,tau,side,acc){
+  const c0=(t-DY)%4.6,p=paused&&!lastDt?2:c0,grow=sm(.35,1.6,p),fade=1-sm(2.7,4.0,p),pump=tau<.42?Math.sin(Math.PI*tau/.42):0,o=side==='L'?[X(.40),Y(.40,.50)]:[X(-.27),Y(-.27,.46)];
+  g.save();g.globalAlpha=XR;g.drawImage(IM.xray,0,0,1000,1190);
+  const cv=HP.cath[(acc||'r')+side];g.lineCap=g.lineJoin='round';g.globalAlpha=XR*.62;g.strokeStyle='#17191c';g.lineWidth=11;lin(cv,0,cv.L);if(acc==='f'){g.stroke();lin(DESC,0,DESC.L);}g.stroke();
+  if(grow>0&&fade>0){bg.clearRect(0,0,1000,1190);bg.globalCompositeOperation='source-over';bg.drawImage(IM[side==='R'?'agr':s.sten?'ags':'agl'],0,0);bg.globalCompositeOperation='destination-in';const R=60+grow*860,q=bg.createRadialGradient(...o,R*.72,...o,R);q.addColorStop(0,'#000');q.addColorStop(1,'rgba(0,0,0,0)');bg.fillStyle=q;bg.fillRect(0,0,1000,1190);bg.globalCompositeOperation='source-over';
+    const k=1-.022*pump;g.globalAlpha=XR*fade;g.setTransform(k,0,0,k,o[0]*(1-k),o[1]*(1-k));g.drawImage(buf,0,0);g.setTransform(1,0,0,1,0,0);
+    if(s.sten&&side==='L'&&grow>.8){g.globalAlpha=XR*fade;for(const[w,col]of[[11,'rgba(255,255,255,.9)'],[5,'#c8242f']]){g.lineWidth=w;g.strokeStyle=col;g.beginPath();g.arc(553,745,44,0,7);g.stroke();}}}
+  g.restore();}
+const PRS={n:{ra:5,rv:[25,5],pa:[25,10],pw:10},h:{ra:16,rv:[62,16],pa:[62,30],pw:28}},PN={ra:'Right atrium',rv:'Right ventricle',pa:'Pulmonary artery',pw:'Wedge'};
+function pstrip(s,t,acc){
+  const f0=start('rhc',acc,''),fr=f0+(1-f0)*Math.max(0,J-1);let k='ra';for(const n of['rv','pa','pw'])if(fr>=tipF(acc,n)-(n==='rv'?.10:n==='pa'?.16:.012))k=n;
+  const P=PRS[s.pr||'n'],v=P[k],top=k==='ra'||k==='pw'?(s.pr==='h'?44:18):s.pr==='h'?70:32,x0=30,w=940,y0=1000,h=170,gs=(x,q)=>Math.exp(-x*x/(2*q*q)),yy=p=>y0+h-18-p/top*(h-66);
+  const val=(q)=>{const b=[...beats].reverse().find(n=>n<=q+.3)??q,d=q-b;
+    if(k==='ra'||k==='pw'){const a=v*.28;return v-a*.35+a*gs(d+.12,.05)+a*.95*gs(d-(k==='pw'?.36:.30),.06);}
+    const[S1,D]=v,D0=k==='rv'?D:D;if(k==='rv')return d<0?D+(d>-.14?S1*.05*gs(d+.08,.04):0):d<.34?D+(S1-D)*Math.min(1,Math.sin(Math.PI*Math.min(1,d/.34))**.55):D-S1*.12*Math.exp(-(d-.34)*9);
+    return d<.02?D+(S1-D)*.10*Math.max(0,-d*3):d<.14?D+(S1-D)*sm(.02,.14,d):D+(S1-D)*(Math.exp(-(d-.14)*3.3)-.07*gs(d-.36,.018)+.05*gs(d-.42,.03));};
+  g.save();g.beginPath();g.roundRect(x0,y0,w,h,16);g.fillStyle='rgba(255,250,244,.96)';g.fill();g.strokeStyle='#b9c4d9';g.lineWidth=2;g.stroke();g.clip();
+  g.fillStyle='#1c1a1a';g.font="700 32px 'Atkinson Hyperlegible',system-ui,sans-serif";g.textBaseline='middle';g.fillText(PN[k],x0+20,y0+27);g.textAlign='right';g.fillStyle='#14346b';g.fillText((Array.isArray(v)?v.join('/'):v)+' mmHg',x0+w-20,y0+27);
+  g.strokeStyle='#14346b';g.lineWidth=4.5;g.lineJoin='round';g.beginPath();for(let i=0;i<=470;i++)g.lineTo(x0+i*2,yy(val(t-4.6*(1-i/470))));g.stroke();g.restore();}
+
+let lastDt=0;
+function draw(){
+  g.clearRect(0,0,1000,1190);if(!ready(tale))return;
+  const s=scene(),t=T,e=T-T0,dt=lastDt,base=s.base||'n',fast=s.ex;
+  if(s.hb!=null)rhythm(s,t);
+  else{if(!beats.length)beats=[s.flut?Math.floor((t-.1)/.3)*.3:t-.6];
+  while(beats[beats.length-1]<t+1.6)beats.push(beats[beats.length-1]+(s.flut?.3*s.flut:s.af?.56+Math.random()*.62:s.proc==='tavr'&&J>2.5&&J<3.9?.44:fast?.72:1.15));
+  while(beats.length>3&&beats[1]<t-6)beats.shift();}
+  const i=Math.max(1,beats.findIndex(b=>b>t)),tau=t-beats[i-1],ta=beats[i]-t;
+  g.imageSmoothingQuality='high';
+  if(s.proc){proc(s,t,tau,ta,dt);return;}
+  const K={n:KN,h:KH,g:KG,v:KV,x:KX,b:KB,o:KO,r:KR}[base],KK={n:KKN,v:KKV,b:KKB,o:KKO}[base];
+  const lp=s.hb!=null?[...AP_].reverse().find(q=>q.t<=t):null,tp=lp?t-lp.t:9;
+  const f=lp?(tp<.24&&tau>.54?pick(KKN,tp):pick(K,tau)):KK&&!s.af&&ta<.24&&tau+ta>.71?pick(KK,.24-ta):pick(K,tau);mix(f);
+  if(s.af&&tau>.56&&!s.dev){g.globalAlpha=.5+.5*Math.sin(t*38);g.drawImage(IM.n1,0,0);g.globalAlpha=1;}
+  /* aortic valve state and infected growths */
+  const open=tau<.06?0:tau<.12?(tau-.06)/.06:tau<.36?1:tau<.44?1-(tau-.36)/.08:0;
+  if('vbo'.includes(base)){
+    if(s.av){const n=s.av==='t'?'t':'s'+s.av;sheet(n,f);}
+    if(s.mv)sheet(s.mv,f);if(s.my)sheet('y',f);
+    const mq=tau<.42?Math.sin(Math.PI*Math.min(1,tau/.42)):0;
+    if(s.mleak)jet(s.mv==='f'?.82:.76,.40,s.mv==='f'?.52:.86,1.10,4+9*s.mleak,14+56*s.mleak,.88*mq*Math.min(1,.45+s.mleak));
+    if(base==='o'&&s.jet)jet(s.my?.56:.655,s.my?.0:.12,.12,.66,20*s.jet+4,46*s.jet+6,.8*open);
+    else if(s.jet){const w=s.av==='t'||!s.av?1:[0,.8,.62,.38][s.av],a=.72*open;jet(.12,.50,-.22+(1-w)*.05,1.22,46*w,40*w+8,a);}
+    if(s.veg)sheet(s.veg,f);
+    const sq=tau<.42?Math.sin(Math.PI*Math.min(1,tau/.42)):0;
+    if(s.leak===1)jet(.72,.42,.98,1.13,9,64,.85*sq);
+    if(s.leak===2)jet(.10,.50,.62,-.35,9,50,.85*(tau>.5&&ta>.05?Math.min(1,(tau-.5)*6):0));
+  }
+  /* clot in the pouch */
+  const LP=9,cyc=s.loop?e%LP:embAt!=null?t-embAt+1.2:0;
+  let k=s.clot?(paused?1:Math.min(1,e/3)):s.emb==='laa'?(paused?1:cyc<1.2?1:0):0;
+  if(k>0){const B=[785,325,140,115];patch('c1',k*3,...B);patch('c2',k*3-1,...B);patch('c3',k*3-2,...B);}
+  if(s.dev)patch('d1',paused?1:e/1.2,725,320,165,160);
+  if(s.ao)sheet(s.ao,f);
+  if(s.pe){const a=s.drain&&!paused?1-sm(2,6.5,(e%10)):1;if(a>0){g.globalAlpha=a;const P=f.map(q=>typeof q==='string'?q.replace('n','p'):q);g.drawImage(IM[P[0]],0,0);if(P[0]!==P[1]&&P[2]>0){g.globalAlpha=a*P[2];g.drawImage(IM[P[1]],0,0);}g.globalAlpha=1;}if(s.drain)drain(t,a,e%10);}
+  if(s.flut)flutter(t);
+  if(s.line)scarLine(t);
+  /* coronary supply */
+  if(base==='x'||base==='r'){
+    const art=s.art||1,p0=s.grow?s.grow[0]+(s.grow[1]-s.grow[0])*(paused?1:Math.min(1,(e%9)/5)):(s.narrow||0),p=p0/100,cl=s.stent?0:s.clotc||0;
+    const res=s.stent?0:cl===2?1:cl===1?.8:Math.max(0,Math.min(1,s.ex?(p-.55)/.3:(p-.84)/.2));
+    if(cl===2)hurtMI=paused&&!dt&&!hurtMI?.7:Math.min(1,hurtMI+dt/7);else if(s.stent)hurtMI=Math.max(0,hurtMI-dt/4);
+    if(res>0&&s.lens){const pulse=.85+.15*Math.sin(t*3);g.save();g.globalCompositeOperation='multiply';g.globalAlpha=Math.min(1,res*.75*pulse);g.drawImage(wash(art+(s.bk?3:0),'#a78bc4'),0,0,1000,1190);if(cl===2){g.globalAlpha=hurtMI*.9;g.drawImage(wash(art+(s.bk?3:0),'#5b3a63'),0,0,1000,1190);}g.restore();}
+    if(s.lens)lens(...((s.bk&&SPB[art])||SPOT[art]),s.bk?2:art===3,(x,y,R)=>artery(x,y,R,p,cl,s.stent,(cl===2?0:cl===1?.35:1-.55*Math.max(0,p-.5)*2)*(s.ex?1.5:1)*(.55+.9*(tau>.35?1:.2)),dt));
+  }
+  if(s.lens==='e')lens(X(.09),Y(.09,.58),false,(x,y,R)=>face(x,y,R,s.av==='t'?4:s.av||0,open));
+  if(s.flow){const inn=tau>.45||tau<.02?1:.12,out=(tau<.42?1:.12)*(s.ef?s.ef/60:1);FLN.forEach(([cv2,col,o],j)=>{const sp=o?out*620:inn*330*(s.ef?s.ef/60:1),gap=cv2.L/(o?3:2);pos[j]=(pos[j]+dt*sp)%gap;for(let d=pos[j];d<cv2.L;d+=gap){const y=cv2.at(d)[1];if(j===3&&d<cv2.L*.6&&y<650&&y>330)continue;arrow(cv2,d,col);}});}
+  if(s.spark){const u=t-beats[i-1],v=.42-ta,q0=v>0?v:u+.42;TOP.forEach(q=>trail(q,q0/.26));LOW.forEach((q,j)=>trail(q,(q0-.40-j*.09)/.24,10));glow(X(-1),Y(-1,1.22),26+16*Math.max(0,1-Math.abs(q0-.04)*9),.9);}
+  if(s.hb!=null)conduct(s,t,tau,lp,tp);
+  if(s.af)sparks(dt);
+  if(s.thin){g.fillStyle='#c5242e';for(let j=0;j<9;j++){const a=t*1.5+j*.7,x=X(1.43+.13*Math.cos(a)*(1-.25*(j%3))),y=Y(1.43,1.18+.07*Math.sin(a)*(1-.25*(j%3)));g.beginPath();g.ellipse(x,y,7,5.5,a,0,7);g.fill();}}
+  if(s.emb){const cv2=EMBS[s.emb],u=paused?1:(cyc-1.2)/4,hurt=Math.max(0,Math.min(1,cyc-5.2)),veg=s.emb!=='laa';
+    g.save();g.setLineDash([3,13]);g.lineCap='round';g.lineWidth=6;g.strokeStyle='#a5202a';g.beginPath();for(let d=0;d<=cv2.L;d+=8)g.lineTo(...cv2.at(d));g.globalAlpha=.6;g.stroke();g.restore();
+    brain(X(1.47),Y(1.47,2.36),paused?1:hurt);
+    if(u>0&&u<1){const[x,y]=cv2.at(u*cv2.L);g.fillStyle='#fffaf2';g.beginPath();g.arc(x,y,21,0,7);g.fill();g.fillStyle=veg?'#a8702e':'#6d0f19';for(const[a,b,r]of[[0,0,12],[8,-5,8],[-7,6,8]]){g.beginPath();g.arc(x+a,y+b,r,0,7);g.fill();}}
+    if(embAt!=null&&cyc>10){embAt=null;labelsDraw();}}
+  if(s.ecg)strip(s,t);
+  if(labels&&!s.lens){g.save();g.lineCap='round';for(const[,x,y,a,b]of s.l)if(a!=null)for(const[w,col]of[[8,'#fffaf2'],[3.5,'#2a1c1a']]){g.lineWidth=w;g.strokeStyle=col;g.beginPath();g.moveTo(X(x),Y(x,y));g.lineTo(X(a),Y(a,b));g.stroke();}g.restore();}
+}
+let last=0;
+function loop(n){const q=n/1000;lastDt=paused?0:Math.min(.05,q-last)*(slow?.35:1);last=q;if(!paused){T+=lastDt;draw();tick(lastDt);}requestAnimationFrame(loop);}
+const route=()=>{let h=location.hash.slice(1);const x=h.startsWith('explain-');if(x)h=h.slice(8);if(TALES[h]){tale=h;ex=x?1:0;reset();}show();};
+addEventListener('hashchange',route);const plRO=new ResizeObserver(place);plRO.observe(plate);route();preload();requestAnimationFrame(loop);
+
+}
+</script><script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.storage?.persist?.();</script></body></html>
