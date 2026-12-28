@@ -1,4 +1,4 @@
-# Heart Explainer
+# Heartsplainer
 
 Animated heart pictures for explaining conditions and procedures.
 
