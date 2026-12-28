@@ -222,16 +222,26 @@ header{position:fixed;z-index:6;top:0;left:0;right:0;width:100%;box-sizing:borde
 main#main{padding-top:calc(env(safe-area-inset-top,0px) + 58px)}
 }
 @media(max-width:999px){.box{touch-action:none}}
+
+#sheet{inset:0 0 auto;border-radius:0 0 22px 22px;max-height:92vh;max-height:92dvh;box-shadow:0 8px 40px rgba(0,0,0,.25);transition:transform .18s ease-out}
+#sheet[open]{animation-name:down}
+#sheet.out{transform:translateY(-102%)!important}
+@keyframes down{from{transform:translateY(-100%)}}
+.shin{padding:calc(env(safe-area-inset-top,0px) + 2px) 14px 0}
+#grab{cursor:default;padding:8px 2px 4px}
+#hnd{flex:none;display:grid;place-items:center;height:36px;margin:0 -14px;touch-action:none;cursor:grab;border-top:1px solid var(--line)}
+#hnd i{width:46px;height:5px;border-radius:3px;background:#b9a99c}
+@media(prefers-reduced-motion:reduce){#sheet{transition:none}}
 </style></head><body>
 <main id="main">
-<header><nav id="tabs" aria-label="Condition"></nav><div class="seg" id="mode" role="group" aria-label="View"><button type="button" data-v="0">Patient<i> mode</i></button><button type="button" data-v="1">Physician<i> mode</i></button></div><button id="pick" type="button" aria-haspopup="dialog"><span id="pkn"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button></header>
+<header><nav id="tabs" aria-label="Condition"></nav><div class="seg" id="mode" role="group" aria-label="View"><button type="button" data-v="0">Patient<i> mode</i></button><button type="button" data-v="1">Physician<i> mode</i></button></div><button id="pick" type="button" aria-haspopup="dialog"><span id="pkn"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></header>
 <div class="box"><div class="plate" id="plate"><div id="world"><canvas id="c" width="1000" height="1490" role="img" aria-label="Painted heart, beating"></canvas><div id="labs"></div><canvas id="ink" width="1000" height="1490"></canvas></div><p id="wait" role="status" hidden></p></div><div id="shelf"><button id="shh" type="button" aria-expanded="false" aria-controls="shin"></button><div id="shin" role="group" aria-label="Picture tools"></div></div></div>
 <div id="player" role="group" aria-label="Procedure player" hidden><button id="prev" type="button" aria-label="Previous step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="play" type="button"></button><button id="fwd" type="button" aria-label="Next step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><div class="cht"><b id="chn" aria-live="polite"></b><div id="bars" aria-hidden="true"></div><span id="chc"></span></div><button id="opt" type="button" aria-expanded="false" aria-controls="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 4.5v5M9 14.5v5"/></svg><b>Options</b></button></div>
 <section class="say" id="story"><div aria-live="polite"><h1 id="h"></h1><p id="p"></p></div><div class="efb" id="ef" hidden></div><button id="see" type="button" hidden>See how it’s done</button>
 <div class="go"><button id="back" type="button">Back</button><button id="next" type="button">Next</button><span class="count" id="n"></span><span class="sm"><button id="lb" type="button">Hide labels</button><button id="pp" type="button">Pause</button></span></div></section>
 <section class="wide" id="panel" hidden></section>
 </main>
-<dialog id="sheet" tabindex="-1" aria-label="Choose a topic"><div class="shin"><div id="grab"><i></i><b>Topics</b><button id="favb" type="button">Edit favorites</button><button id="shx" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="topics"></div></div></dialog>
+<dialog id="sheet" tabindex="-1" aria-label="Choose a topic"><div class="shin"><div id="grab"><b>Topics</b><button id="favb" type="button">Edit favorites</button><button id="shx" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="topics"></div><div id="hnd" aria-hidden="true"><i></i></div></div></dialog>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -766,9 +776,10 @@ $('favb').onclick=()=>{const y=$('topics').scrollTop;favEd=!favEd;menuEx=-1;menu
 $('topics').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;if(favEd){favSet(v);const y=$('topics').scrollTop;menuEx=-1;menu();$('topics').scrollTop=y;$('topics').querySelector(`[data-v=${v}]`).focus({preventScroll:true});return;}shut();if(v!==tale){tale=v;reset();mark();show();}};
 $('shx').onclick=shut;sheet_.oncancel=e=>{e.preventDefault();shut();};
 let sy=null;sheet_.onclick=e=>{if(e.target===sheet_)shut();};
-$('grab').onpointerdown=e=>{if(e.target.closest('button'))return;sy=e.clientY;$('grab').setPointerCapture(e.pointerId);};
-$('grab').onpointermove=e=>{if(sy!=null)sheet_.style.transform=`translateY(${Math.max(0,e.clientY-sy)}px)`;};
-$('grab').onpointerup=$('grab').onpointercancel=e=>{if(sy==null)return;const d=e.clientY-sy;sy=null;if(d>60)shut();else sheet_.style.transform='';};
+/* the panel hangs from the top: push it up by its handle or title row to put it away */
+for(const h of[$('hnd'),$('grab')]){let t0=0;h.onpointerdown=e=>{if(e.target.closest('button'))return;sy=e.clientY;t0=e.timeStamp;h.setPointerCapture(e.pointerId);sheet_.style.transition='none';};
+ h.onpointermove=e=>{if(sy!=null)sheet_.style.transform=`translateY(${Math.min(0,e.clientY-sy)}px)`;};
+ h.onpointerup=h.onpointercancel=e=>{if(sy==null)return;const d=sy-e.clientY,v=d/Math.max(1,e.timeStamp-t0);sy=null;sheet_.style.transition='';if(e.type==='pointerup'&&(d>50||d>16&&v>.35||h.id==='hnd'&&Math.abs(d)<5))shut();else sheet_.style.transform='';};}
 /* on the picture: swipe left or right for the next or last step, pull down for the topics, pull up for the options (down again puts them away) */
 {const bx=plate.parentNode,W=$('world'),can=d=>isProc()?ch+d>=0&&ch+d<chapters().length:st+d>=0&&st+d<TALES[tale][1].length;canY=dy=>dy>0||ex&&!opt;let s0=null;
  const back=()=>{W.style.transition=RM?'':'transform .2s ease-out';place();setTimeout(()=>{W.style.transition='';},220);};
