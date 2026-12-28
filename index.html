@@ -174,17 +174,6 @@ main#main{padding-top:calc(env(safe-area-inset-top,0px) + 32px);padding-bottom:m
 .tg button[aria-current]{background:var(--acc);border-color:var(--acc);color:var(--on)}
 @media(prefers-reduced-motion:reduce){#sheet[open]{animation:none}#sheet.out{transition:none}}
 #favb{margin-left:auto;margin-right:10px;min-height:44px;padding:0 16px;font-size:15px;font-weight:700;border-radius:22px}
-#favh{margin:6px 2px 4px;font-size:15px}
-.tg button{position:relative}
-.st{position:absolute;top:3px;right:4px;width:13px;height:13px;fill:#e0a012;stroke:#8a5f00;stroke-width:1.6}
-.ed .st{width:17px;height:17px;top:2px;right:3px;fill:none;stroke:var(--mut)}
-.tg button{letter-spacing:-.01em}
-@media(max-width:480px){.tg button{font-size:14px;padding-left:3px;padding-right:3px}}
-#topics.ed .tg button{font-size:13px!important;padding:12px 4px 4px!important;min-height:50px}
-.ed button[aria-pressed=true] .st{fill:#e0a012;stroke:#8a5f00}
-.ed button[aria-pressed=true]{border-color:#c98e10;box-shadow:inset 0 0 0 1px #c98e10;background:#fff6dc;color:#1c1a1a}
-
-#sheet .tg button.lw{font-size:13px!important;letter-spacing:-.03em}
 #shx{width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%}
 #shx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
 #favd{border:1px solid var(--line)!important}
@@ -232,6 +221,23 @@ main#main{padding-top:calc(env(safe-area-inset-top,0px) + 58px)}
 #hnd{flex:none;display:grid;place-items:center;height:36px;margin:0 -14px;touch-action:none;cursor:grab;border-top:1px solid var(--line)}
 #hnd i{width:46px;height:5px;border-radius:3px;background:#b9a99c}
 @media(prefers-reduced-motion:reduce){#sheet{transition:none}}
+
+#sheet [hidden]{display:none!important}
+#sheet #favb{margin-right:0;background:var(--acc);border-color:var(--acc);color:var(--on);padding:0 20px}
+#topics{padding-bottom:14px!important}
+#topics h2{font-size:14px;font-weight:600;margin:16px 3px 7px}
+#topics h2:first-child{margin-top:4px}
+.fh{display:flex;align-items:center;justify-content:space-between}
+.fh button{border:0;background:none;color:var(--acc);font-size:15px;font-weight:600;min-height:44px;margin:-10px -3px -10px 0;padding:0 8px}
+#sheet .tg{gap:6px;grid-template-columns:repeat(auto-fill,minmax(106px,1fr))}
+#sheet .tg button{position:relative;border:1.5px solid transparent;background:color-mix(in srgb,var(--ink) 6%,var(--bg));border-radius:12px;min-height:46px;padding:4px!important;font-size:14px!important;font-weight:600;line-height:1.15;letter-spacing:-.012em;box-shadow:none}
+#sheet .tg button[aria-current]{background:var(--acc);color:var(--on)}
+#sheet .ed .tg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.band{background:light-dark(#fbf1da,#33291a);border-radius:18px;padding:4px 9px 9px;margin:4px 0}
+#topics .band .fh{margin:0 0 0 5px}
+.band .fh button{margin:0}
+#sheet .band .tg button:not([aria-current]){background:light-dark(#fff,#221e19)}
+.band:not(:has(.tg)){padding-bottom:4px}
 </style></head><body>
 <main id="main">
 <header><nav id="tabs" aria-label="Condition"></nav><div class="seg" id="mode" role="group" aria-label="View"><button type="button" data-v="0">Patient<i> mode</i></button><button type="button" data-v="1">Physician<i> mode</i></button></div><button id="pick" type="button" aria-haspopup="dialog"><span id="pkn"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></header>
@@ -241,7 +247,7 @@ main#main{padding-top:calc(env(safe-area-inset-top,0px) + 58px)}
 <div class="go"><button id="back" type="button">Back</button><button id="next" type="button">Next</button><span class="count" id="n"></span><span class="sm"><button id="lb" type="button">Hide labels</button><button id="pp" type="button">Pause</button></span></div></section>
 <section class="wide" id="panel" hidden></section>
 </main>
-<dialog id="sheet" tabindex="-1" aria-label="Choose a topic"><div class="shin"><div id="grab"><b>Topics</b><button id="favb" type="button">Edit favorites</button><button id="shx" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="topics"></div><div id="hnd" aria-hidden="true"><i></i></div></div></dialog>
+<dialog id="sheet" tabindex="-1" aria-label="Choose a topic"><div class="shin"><div id="grab"><b id="shn">Topics</b><button id="favb" type="button" hidden>Done</button><button id="shx" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="topics"></div><div id="hnd" aria-hidden="true"><i></i></div></div></dialog>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -582,10 +588,10 @@ const GRP=[['The basics','General cardiology',['healthy','htn','oh','sync','stre
 const nameOf=k=>ex?MD[k]:TALES[k][0];let menuEx=-1;
 function menu(){if(menuEx===ex)return;menuEx=ex;
   const GR=GRP.map(([p,m,a])=>[ex?m:p,a.filter(k=>TALES[k])]);
-  const F=FAV.filter(k=>GR.some(q=>q[1].includes(k))),star=k=>F.includes(k)||favEd?`<svg class="st" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>`:'',
-   bt=(k,q)=>`<button type="button" data-v="${k}"${favEd?` aria-pressed="${F.includes(k)}"`:k===tale?' aria-current="true"':''}${/\w{12}/.test(nameOf(k))?' class="lw"':''}>${nameOf(k)}${q?star(k):''}</button>`;
-  $('topics').classList.toggle('ed',favEd);$('favb').innerHTML=favEd?'Done':'Edit favorites';
-  $('topics').innerHTML=(favEd?'<p id="favh" role="status">Tap a topic to add or remove its star.</p>':F.length?`<h2>Favorites</h2><div class="tg fv">${F.map(k=>bt(k,1)).join('')}</div>`:'')+GR.map(([n,a])=>`<h2>${n}</h2><div class="tg">${a.map(k=>bt(k,1)).join('')}</div>`).join('');
+  const F=FAV.filter(k=>GR.some(q=>q[1].includes(k))),star=k=>false?`<svg class="st" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>`:'',
+   bt=(k,q)=>`<button type="button" data-v="${k}"${favEd?` aria-pressed="${F.includes(k)}"`:k===tale?' aria-current="true"':''}>${nameOf(k)}${q?star(k):''}</button>`;
+  $('topics').classList.toggle('ed',favEd);$('favb').hidden=!favEd;$('shx').hidden=favEd;$('shn').textContent=favEd?'Choose favorites':'Topics';
+  $('topics').innerHTML=(favEd?'':`<div class="band"><h2 class="fh">Favorites<button type="button" data-fe="1" aria-label="${F.length?'Edit':'Add'} favorites">${F.length?'Edit':'Add'}</button></h2>${F.length?`<div class="tg fv">${F.map(k=>bt(k,1)).join('')}</div>`:''}</div>`)+GR.map(([n,a])=>`<h2>${n}</h2><div class="tg">${a.map(k=>bt(k,1)).join('')}</div>`).join('');
   $('tabs').innerHTML='<button type="button" id="favd">Edit favorites</button>'+(F.length?`<h2>Favorites</h2>${F.map(k=>`<button type="button" data-v="${k}">${nameOf(k)}</button>`).join('')}`:'')+GR.map(([n,a])=>`<h2>${n}</h2>${a.map(k=>`<button type="button" data-v="${k}">${nameOf(k)}</button>`).join('')}`).join('');}
 {const g1=GRP.flatMap(q=>q[2]);Object.keys(TALES).forEach(k=>{if(!g1.includes(k))GRP[0][2].push(k);});}
 let favEd=false,FAV=[];try{const f=JSON.parse(localStorage.getItem('heartsplainer-fav')||'[]');if(Array.isArray(f))FAV=f.filter(k=>typeof k==='string'&&TALES0[k]);}catch(e){}
@@ -773,7 +779,7 @@ const sheet_=$('sheet'),shut=()=>{if(!sheet_.open)return;sheet_.classList.add('o
 const opens=ed=>{favEd=ed;menuEx=-1;menu();show(true);sheet_.style.transform='';sheet_.showModal();const c=$('topics').querySelector('[aria-current]');sheet_.focus({preventScroll:true});if(!ed)c?.scrollIntoView({block:'nearest'});};
 $('pick').onclick=()=>opens(false);sheet_.onclose=()=>{favEd=false;menuEx=-1;menu();show(true);};
 $('favb').onclick=()=>{const y=$('topics').scrollTop;favEd=!favEd;menuEx=-1;menu();$('topics').scrollTop=favEd?y:0;};
-$('topics').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;if(favEd){favSet(v);const y=$('topics').scrollTop;menuEx=-1;menu();$('topics').scrollTop=y;$('topics').querySelector(`[data-v=${v}]`).focus({preventScroll:true});return;}shut();if(v!==tale){tale=v;reset();mark();show();}};
+$('topics').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.fe){$('favb').onclick();$('favb').focus({preventScroll:true});return;}const v=b.dataset.v;if(favEd){favSet(v);const y=$('topics').scrollTop;menuEx=-1;menu();$('topics').scrollTop=y;$('topics').querySelector(`[data-v=${v}]`).focus({preventScroll:true});return;}shut();if(v!==tale){tale=v;reset();mark();show();}};
 $('shx').onclick=shut;sheet_.oncancel=e=>{e.preventDefault();shut();};
 let sy=null;sheet_.onclick=e=>{if(e.target===sheet_)shut();};
 /* at the very end of the list, one more swipe up puts the panel away */
