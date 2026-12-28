@@ -2,13 +2,13 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Heart Explainer</title>
+<title>Heartsplainer</title>
 <meta name="description" content="Animated heart pictures for explaining conditions and procedures.">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/192.png"><link rel="apple-touch-icon" href="icons/180.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Heart"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Heartsplainer"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#14161c" media="(prefers-color-scheme:dark)">
 <style>
 @font-face{font-family:'Atkinson Hyperlegible';font-weight:400;font-display:swap;src:url(fonts/a400.woff2) format('woff2')}
@@ -98,6 +98,8 @@ main#main{height:100vh;height:100dvh;display:flex;flex-direction:column;gap:8px;
 header{display:flex;flex-wrap:nowrap;gap:8px;padding:0 12px}
 nav{display:none}
 #pick{display:flex;align-items:center;justify-content:space-between;gap:6px;flex:1;min-width:0;font-weight:700;font-size:17px;height:44px;border-radius:999px;padding:0 12px 0 16px}
+#pick.long{font-size:15px;padding:0 9px 0 12px;gap:3px}
+@media(max-width:385px){.tg button{font-size:13.5px!important;padding-left:3px!important;padding-right:3px!important}}
 #pkn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #pick svg,#shx svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #mode{flex:none;flex-wrap:nowrap}
@@ -150,7 +152,7 @@ header{grid-area:tabs}.say,.wide{overflow-y:auto;align-self:start;max-height:100
 main#main{padding-top:calc(env(safe-area-inset-top,0px) + 32px);padding-bottom:max(8px,calc(env(safe-area-inset-bottom,0px) - 14px))}
 }
 
-#sheet{position:fixed;inset:auto 0 0;width:100%;max-width:760px;max-height:88vh;max-height:88dvh;margin:0 auto;padding:0;border:0;border-radius:22px 22px 0 0;background:var(--bg);color:var(--ink);overflow:hidden;box-shadow:0 -8px 40px rgba(0,0,0,.25)}
+#sheet{position:fixed;inset:auto 0 0;width:100%;max-width:760px;max-height:92vh;max-height:92dvh;margin:0 auto;padding:0;border:0;border-radius:22px 22px 0 0;background:var(--bg);color:var(--ink);overflow:hidden;box-shadow:0 -8px 40px rgba(0,0,0,.25)}
 #sheet[open]{display:flex;animation:up .24s cubic-bezier(.2,.8,.2,1)}
 #sheet.out{transform:translateY(100%)!important;transition:transform .17s ease-in}
 #sheet::backdrop{background:rgba(20,14,12,.42)}
@@ -160,10 +162,12 @@ main#main{padding-top:calc(env(safe-area-inset-top,0px) + 32px);padding-bottom:m
 #grab i{position:absolute;top:7px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:var(--line)}
 #grab b{font-size:20px}
 #shx{width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%}
-#topics{overflow-y:auto;overscroll-behavior:contain;padding-bottom:4px}
-#topics h2{font-size:14px;margin:8px 2px 6px;color:var(--mut)}
-.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(106px,1fr));gap:7px}
-.tg button{min-height:50px;padding:4px 6px;font-size:15px;line-height:1.15;font-weight:700;border-radius:13px;text-align:center;overflow-wrap:break-word}
+#sheet:focus,#sheet:focus-visible{outline:none}
+#topics{overflow-y:auto;overscroll-behavior:contain;padding:2px 5px 6px;margin:0 -5px}
+.tg button:focus-visible{outline-offset:-4px}
+#topics h2{font-size:14px;margin:7px 2px 5px;color:var(--mut)}
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(106px,1fr));gap:6px}
+.tg button{min-height:45px;padding:4px 6px;font-size:15px;line-height:1.15;font-weight:700;border-radius:13px;text-align:center;overflow-wrap:break-word}
 .tg button[aria-current]{background:var(--acc);border-color:var(--acc);color:var(--on)}
 @media(prefers-reduced-motion:reduce){#sheet[open]{animation:none}#sheet.out{transition:none}}
 </style></head><body>
@@ -175,7 +179,7 @@ main#main{padding-top:calc(env(safe-area-inset-top,0px) + 32px);padding-bottom:m
 <div class="go"><button id="back" type="button">Back</button><button id="next" type="button">Next</button><span class="count" id="n"></span><span class="sm"><button id="lb" type="button">Hide labels</button><button id="pp" type="button">Pause</button></span></div></section>
 <section class="wide" id="panel" hidden></section>
 </main>
-<dialog id="sheet" aria-label="Choose a topic"><div class="shin"><div id="grab"><i></i><b>Topics</b><button id="shx" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="topics"></div></div></dialog>
+<dialog id="sheet" tabindex="-1" aria-label="Choose a topic"><div class="shin"><div id="grab"><i></i><b>Topics</b><button id="shx" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="topics"></div></div></dialog>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -244,6 +248,40 @@ fluid:['Fluid around heart',[
  {h:'Extra fluid can build up',p:'This is called a pericardial effusion. Causes include infection, inflammation, cancer, kidney disease, and heart surgery.',l:[['Fluid',.05,-1.52]],pe:1},
  {h:'Too much fluid squeezes the heart',p:'Then the heart can’t fill well. You may feel short of breath, lightheaded, or faint. Get medical help right away.',l:[['Fluid',.05,-1.52]],pe:1,ex:1},
  {h:'A small tube can drain the fluid',p:'A doctor numbs the skin, then uses ultrasound to guide a needle and a thin tube into the sac.',l:[['Drain',-1.05,-1.25]],pe:1,drain:1}]],
+peri:['Pericarditis',[
+ {h:'The heart sits in a thin sac',p:'It’s called the pericardium. It helps protect the heart and lets it move smoothly.',l:[LV,RV]},
+ {h:'In pericarditis, the sac is irritated',p:'It often follows a virus. The pain is usually sharp, worse when you lie flat or breathe in, and better when you lean forward.',l:[['Irritated sac',...at(150,800)]],infl:1},
+ {h:'Medicine calms it down',p:'Most people get better with anti-inflammatory medicine. Your doctor may also ask you to avoid hard exercise for a while.',l:[['Irritated sac',...at(150,800)]],infl:1},
+ {h:'Know when to get help',p:'Sometimes fluid builds up, or the pain comes back. Call 911 for chest pain that is new or getting worse, fainting, or trouble breathing.',l:[['Fluid',.05,-1.52]],pe:1,infl:1}]],
+oh:['Low BP on standing',[
+ {h:'Lying down, blood spreads evenly',p:'Your heart doesn’t have to push hard to reach your brain.',l:[],sc:'oh',oh:'lie'},
+ {h:'Standing pulls blood to your legs',p:'Normally, your heart speeds up a little and your blood vessels tighten, so your pressure stays steady.',l:[],sc:'oh',oh:'std'},
+ {h:'Sometimes the pressure drops',p:'Less blood reaches your brain for a moment. You may feel dizzy, see spots, or faint. This is called orthostatic hypotension.',l:[],sc:'oh',oh:'drop'},
+ {h:'Small steps can help',p:'Stand up slowly, and sit or lie down if you feel dizzy. Ask your team about fluids, salt, compression stockings, and your medicines. Get help if you faint.',l:[],sc:'oh',oh:'help'}]],
+htn:['High blood pressure',[
+ {h:'Pressure pushes on your artery walls',p:'The top number is when your heart squeezes. The bottom number is when it rests.',l:[['Aorta',...at(520,130)],['Left ventricle',.92,-.55]],base:'v',bp:[118,76],lens:'w'},
+ {h:'High pressure strains the walls',p:'Over time, arteries get thicker and stiffer. Most people feel nothing, which is why checking matters.',l:[['Aorta',...at(520,130)],['Left ventricle',.92,-.55]],base:'v',bp:[152,96],lens:'w'},
+ {h:'The heart has to work harder',p:'Pushing against high pressure makes the heart muscle thicker. That can lead to heart failure and AFib.',l:[['Thicker muscle',1.35,-1.35]],base:'b',bp:[152,96]},
+ {h:'It affects your whole body',p:'High blood pressure raises the risk of stroke, heart attack, kidney disease, and vision loss.',l:[],sc:'organs',bp:[152,96]},
+ {h:'Small changes add up',p:'Less salt, regular activity, a healthy weight, less alcohol, and medicine all help. Check your pressure at home if your team suggests it.',l:[['Aorta',...at(520,130)],['Left ventricle',.92,-.55]],base:'v',bp:[122,76],lens:'w'},
+ {h:'Know when it’s an emergency',p:'Call 911 if your pressure is above 180/120 and you have chest pain, trouble breathing, weakness, trouble speaking, or a vision change.',l:[],sc:'organs',bp:[184,122]}]],
+sync:['Fainting',[
+ {h:'Fainting is a brief loss of blood flow',p:'When too little blood reaches the brain, you pass out for a short time. Lying flat helps blood get back.',l:[],sc:'oh',oh:'vaso'},
+ {h:'The common faint is a reflex',p:'Pain, fear, heat, or standing a long time can slow your heart and relax your blood vessels. You may feel warm, sweaty, or sick first.',l:[],sc:'oh',oh:'vaso',strip:1},
+ {h:'In POTS, the heart races on standing',p:'Blood pressure stays about the same, but your heart speeds up a lot. You may feel lightheaded, shaky, or tired.',l:[],sc:'oh',oh:'pots',strip:1},
+ {h:'Sometimes the heart is the cause',p:'A very slow or very fast rhythm can stop enough blood from reaching the brain. This needs to be checked right away.',l:[],sc:'oh',oh:'card',strip:1},
+ {h:'What to do',p:'If you feel faint, sit or lie down. Call 911 if someone faints during exercise, has chest pain or trouble breathing, is badly hurt, or doesn’t wake up quickly.',l:[],sc:'oh',oh:'lie'}]],
+vte:['Blood clots',[
+ {h:'A clot can form in a deep vein',p:'It’s called a DVT, and it’s most common in the leg. The leg may swell, hurt, or feel warm. Surgery, long trips, cancer, and some hormones raise the risk.',l:[['Clot',...at(300,1040)]],sc:'vte',vte:'dvt'},
+ {h:'A piece can break off',p:'It travels up the vein, through the heart, and into the lungs.',l:[],sc:'vte',vte:'go'},
+ {h:'A clot in the lung is an emergency',p:'It’s called a pulmonary embolism. Call 911 for sudden trouble breathing, chest pain, fainting, or coughing up blood.',l:[],sc:'vte',vte:'pe'},
+ {h:'Blood thinners are the main treatment',p:'They stop the clot from growing while your body breaks it down, usually for at least 3 months. Some people need a procedure or stronger medicine.',l:[],sc:'vte',vte:'tx'}]],
+pad:['Leg artery disease',[
+ {h:'Arteries feed your leg muscles',p:'When they’re open, your muscles get more blood as you walk.',l:[],sc:'pad',pad:'n'},
+ {h:'Plaque can narrow them',p:'It’s called peripheral artery disease, or PAD. Smoking, diabetes, high blood pressure, and high cholesterol raise the risk.',l:[],sc:'pad',pad:'pl'},
+ {h:'Walking can bring on leg pain',p:'The muscles need more blood than can get through. The cramp usually goes away with a few minutes of rest.',l:[],sc:'pad',pad:'walk'},
+ {h:'Walking and medicine help',p:'A walking program, not smoking, and medicines help your legs and lower the risk of heart attack and stroke.',l:[],sc:'pad',pad:'tx'},
+ {h:'Some people need a procedure',p:'A balloon, stent, or bypass can open the way. Get help right away for a cold, pale, or numb leg, pain at rest, or a sore that won’t heal.',l:[],sc:'pad',pad:'st'}]],
 pci:['Stent procedure',[
  {h:'A stent opens a tight artery',p:'It’s often done right after an angiogram, through the same small tube in your wrist or groin.',proc:'pci',acc:'r',j0:0,j1:2,loop:1},
  {h:'A thin wire crosses the tight spot',p:'The wire is very thin and flexible. It acts like a rail for the next steps.',proc:'pci',acc:'r',j0:2,j1:3,loop:1},
@@ -309,6 +347,32 @@ ecmo:['ECMO',[
  {h:'Tubes go into large blood vessels',p:'One tube takes blood out of the body. Another brings it back.',proc:'ecmo',acc:'f',j0:0,j1:2,loop:1},
  {h:'The machine adds oxygen',p:'A pump moves the blood through a filter that adds oxygen and takes out carbon dioxide. Then the blood goes back to the body.',proc:'ecmo',acc:'f',j0:2,j1:3},
  {h:'What to expect',p:'This is for very serious illness, and care is in the intensive care unit. Risks include bleeding, clots, stroke, infection, and poor blood flow to the leg.',proc:'ecmo',acc:'f',j0:3,j1:3}]],
+cabg:['Bypass surgery',[
+ {h:'Several arteries are blocked',p:'When there are many tight spots, or they’re in key places, bypass surgery may be a good choice.',proc:'cabg',acc:'l',j0:0,j1:1},
+ {h:'An artery from the chest makes a detour',p:'The surgeon connects it past the blockage, so blood can reach the heart muscle again.',proc:'cabg',acc:'l',j0:1,j1:2,loop:1},
+ {h:'Other vessels can be used too',p:'A vein from the leg or an artery from the arm can make more detours. Your body still has other vessels to do their job.',proc:'cabg',acc:'l',j0:2,j1:3,loop:1},
+ {h:'Stents and surgery are two options',p:'The best choice depends on where the blockages are, how many there are, diabetes, and your other health problems. Ask your team what fits you.',proc:'cabg',acc:'l',j0:5,j1:5,cv:'both'},
+ {h:'Recovery takes time',p:'Most people stay in the hospital for about a week and need 6 to 12 weeks to recover fully. Cardiac rehab can help.',proc:'cabg',acc:'l',j0:3,j1:4},
+ {h:'Know the risks',p:'Risks include bleeding, infection, an irregular heartbeat, stroke, and kidney problems. Ask your surgeon about your own risks.',proc:'cabg',acc:'l',j0:4,j1:4}]],
+icd:['Defibrillator',[
+ {h:'An ICD watches your heartbeat',p:'It’s a small device under the skin with a wire to the heart. It’s for people at risk of a dangerous fast rhythm.',proc:'icd',acc:'l',j0:0,j1:1,loop:1},
+ {h:'A wire goes to the heart',p:'It goes in through a vein near the collarbone. You’ll have numbing medicine and medicine to relax.',proc:'icd',acc:'l',j0:1,j1:2,loop:1},
+ {h:'The device sits under the skin',p:'The wire connects to it, and the small cut is closed.',proc:'icd',acc:'l',j0:2,j1:3,loop:1},
+ {h:'It can stop a dangerous rhythm',p:'If the heart starts to quiver, the ICD can give a shock within seconds. It can feel like a kick in the chest.',proc:'icd',acc:'l',j0:3,j1:5,loop:1},
+ {h:'Living with an ICD',p:'If you get one shock and feel fine, call your care team. If you get more than one, or feel unwell, call 911. Ask about driving and your own risks.',proc:'icd',acc:'l',j0:3,j1:3}]],
+crt:['CRT device',[
+ {h:'The two sides are out of step',p:'In some people with heart failure, the signal reaches one side of the heart late, so the squeeze is weaker.',proc:'crt',acc:'l',j0:0,j1:1},
+ {h:'Leads go to both sides',p:'One goes to the right side. Another goes through a heart vein to reach the left side.',proc:'crt',acc:'l',j0:1,j1:3,loop:1},
+ {h:'The device goes under the skin',p:'It’s placed near the collarbone, like a pacemaker. Some also work as a defibrillator.',proc:'crt',acc:'l',j0:3,j1:4,loop:1},
+ {h:'Both sides beat together',p:'Small signals reach both sides at the same time. Many people feel better over weeks to months, but it doesn’t help everyone.',proc:'crt',acc:'l',j0:4,j1:5},
+ {h:'Healing and risks',p:'You may need to limit lifting and raising that arm for a few weeks. Risks include bleeding, infection, or a lead moving. Ask about your own risks.',proc:'crt',acc:'l',j0:4,j1:4}]],
+stress:['Stress test',[
+ {h:'How does your heart handle work?',p:'Some problems only show up when the heart beats harder. A stress test looks for signs that it isn’t getting enough blood.',l:[],sc:'stress',sph:0,kind:'ett',meth:'ex'},
+ {h:'You may walk on a treadmill',p:'It gets faster and steeper while the team watches your heartbeat and blood pressure. Tell them right away about chest pain, dizziness, or trouble breathing.',l:[],sc:'stress',sph:1,kind:'ett',meth:'ex'},
+ {h:'Or medicine can do the work',p:'If you can’t exercise enough, medicine through an IV can stress the heart instead. You may feel warm, short of breath, or have a headache for a short time.',l:[],sc:'stress',sph:1,kind:'nuc',meth:'rx'},
+ {h:'Ultrasound can show the squeeze',p:'In a stress echo, pictures before and after show whether every wall of the heart squeezes well.',l:[],sc:'stress',sph:2,kind:'echo',meth:'ex',abn:1},
+ {h:'A tracer can show blood flow',p:'In a nuclear test, a small amount of radioactive tracer shows where blood reaches the heart muscle. Tell the team if you could be pregnant.',l:[],sc:'stress',sph:2,kind:'nuc',meth:'ex',abn:1},
+ {h:'What happens next',p:'A normal result is reassuring. If it isn’t normal, you may need more tests or treatment. Serious problems during the test are rare.',l:[],sc:'stress',sph:2,kind:'nuc',meth:'ex',abn:0}]],
 cath:['Coronary angiogram',[
  {h:'A test to see your heart’s arteries',p:'A thin, soft tube called a catheter goes through a blood vessel to your heart. You’ll get medicine to help you relax, and the skin is numbed.',proc:'cath',acc:'both',j0:0,j1:0},
  {h:'It can start at your wrist',p:'Many people have it done this way. The tube slides up the arm to the heart. You usually don’t feel it moving.',proc:'cath',acc:'r',j0:0,j1:2,loop:1},
@@ -326,15 +390,23 @@ rhc:['Right heart cath',[
 failure:['Heart failure',[
  {h:'A strong heart squeezes well',p:'With each beat, it pushes out more than half of the blood in its main pumping chamber.',l:[LV],ef:60},
  {h:'A weak heart barely squeezes',p:'The chamber stretches and its wall gets thinner. Less blood goes out with each beat, so you can feel tired or short of breath.',l:[LV],ef:25,base:'h'}]]};
-const TESTS=['cath','rhc','pci','tavrp','laao','teer','pvi','dccv','tvp','ppm','iabp','imp','ecmo'],MCS=['iabp','imp','ecmo'],CONDS=['healthy','coronary','afib','flutter','block','failure','aortic','mitral','endo','hcm','aorta','fluid'],TALES=Object.fromEntries([...CONDS,...TESTS].map(k=>[k,TALES0[k]]));
+const TESTS=['cath','rhc','stress','pci','cabg','tavrp','laao','teer','pvi','dccv','tvp','ppm','icd','crt','iabp','imp','ecmo'],MCS=['iabp','imp','ecmo'],CONDS=['healthy','coronary','afib','flutter','block','failure','aortic','mitral','endo','hcm','aorta','peri','fluid','htn','oh','sync','vte','pad'],TALES=Object.fromEntries([...CONDS,...TESTS].map(k=>[k,TALES0[k]]));
 /* what the clinician can change, per condition */
-const U={flow:0,spark:0,rhythm:'af',clot:0,dev:0,artery:'1',narrow:50,ex:0,clotc:0,stent:0,av:'3',tavr:0,avlens:1,jet:1,valve:'w',veg:1,leak:0,ef:'60',hb:'2',pace:'0',ecg:0,back:'0',mv:'3',clip:0,my:0,acc:'r',acv:'j',cs:'body',side:'L',sten:1,rs:'body',wave:1,pr:'n',stg:'body',en:'rf',flut:'4',line:0,ao:'z',pe:1,drain:0,tclot:'0',ec:'va',ratio:'1',ac:'cp'};
-const SG={pci:[['body','Body',1],['guide','Guide',2],['wire','Wire',3],['balloon','Balloon',4],['stent','Stent',5],['result','Result',6]],
+const U={flow:0,spark:0,rhythm:'af',clot:0,dev:0,artery:'1',narrow:50,ex:0,clotc:0,stent:0,av:'3',tavr:0,avlens:1,jet:1,valve:'w',veg:1,leak:0,ef:'60',hb:'2',pace:'0',ecg:0,back:'0',mv:'3',clip:0,my:0,acc:'r',acv:'j',cs:'body',side:'L',sten:1,rs:'body',wave:1,pr:'n',stg:'body',en:'rf',flut:'4',line:0,ao:'z',pe:1,drain:0,tclot:'0',ec:'va',ratio:'1',ac:'cp',cv:'both',infl:1,oh:'lie',hbp:'0',vte:'dvt',pad:'n',ohc:'n',kind:'ett',meth:'ex',abn:'1',sph:0};
+const SG={cabg:[['dz','Disease',1],['lima','LIMA',2],['svg','Veins',3],['flow','Flow',4],['cmp','vs PCI',5]],icd:[['body','Access',1],['rv','RV lead',2],['gen','Generator',3],['vf','VF',4],['shk','Shock',5]],crt:[['lb','LBBB',1],['rv','RA, RV',2],['lv','LV lead',3],['gen','Generator',4],['pace','BiV',5]],pci:[['body','Body',1],['guide','Guide',2],['wire','Wire',3],['balloon','Balloon',4],['stent','Stent',5],['result','Result',6]],
  tavrp:[['body','Body',1],['line','Line up',2],['open','Deploy',4],['done','Done',5]],laao:[['body','Body',1],['cross','Transseptal',2],['open','Deploy',3],['done','Done',4]],
  teer:[['body','Body',1],['cross','Transseptal',2],['grasp','Grasp',4],['done','Done',5]],pvi:[['body','Body',1],['cross','Transseptal',2],['left','Left',4],['right','Right',5],['done','Done',6]],tvp:[['body','Access',1],['rv','RV apex',2],['cap','Capture',3]],ppm:[['body','Access',1],['rv','RV lead',2],['ra','RA lead',3],['gen','Generator',4],['pace','Pacing',5]],
  iabp:[['body','Access',1],['pos','Position',2],['run','Support',3]],imp:[['body','Access',1],['cross','Cross valve',2],['run','Support',3]],ecmo:[['drain','Drainage',1],['ret','Return',2],['run','Circuit',3],['heart','Heart',4],['vent','LV vent',5]],dccv:[['body','Probe',1],['tee','Behind LA',2],['echo','LAA',3],['pads','Pads',4],['shock','Shock',5],['sinus','Sinus',6]]};
 const sg=(k,x=[])=>[...x,['seg','stg','Step',SG[k]]];
 const PANEL={
+ htn:[['seg','hbp','Blood pressure',[['0','Normal'],['1','Stage 1'],['2','Stage 2'],['3','LVH'],['4','Organs'],['5','Treated']]]],
+ sync:[['seg','oh','Type',[['vaso','Vasovagal'],['drop','Orthostatic'],['pots','POTS'],['card','Cardiac']]]],
+ vte:[['seg','vte','Stage',[['dvt','DVT'],['go','Embolizes'],['pe','PE'],['tx','Treated']]]],
+ pad:[['seg','pad','Stage',[['n','Normal'],['pl','Plaque'],['walk','Claudication'],['tx','Exercise'],['st','Stent']]]],
+ cabg:sg('cabg',[['seg','cv','Compare',[['both','CABG vs PCI'],['pci','PCI'],['cabg','CABG']]]]),icd:sg('icd'),crt:sg('crt'),
+ stress:[['seg','kind','Test',[['ett','Treadmill ECG'],['echo','Echo'],['nuc','Nuclear']]],['seg','meth','Stressor',[['ex','Exercise'],['rx','Medicine']]],['seg','abn','Result',[['0','Normal'],['1','Ischemia']]]],
+ peri:[['row',[['infl','Inflammation'],['pe','Effusion'],['ecg','ECG']]],['see','fluid','See tamponade']],
+ oh:[['seg','oh','Position',[['lie','Lying'],['std','Normal'],['drop','OH'],['help','Treated']]],['seg','ohc','Cause',[['n','Neurogenic'],['v','Low volume']]]],
  pci:sg('pci',[['seg','acc','Access',[['r','Radial'],['f','Femoral']]]]),tavrp:sg('tavrp'),laao:sg('laao'),teer:sg('teer'),
  pvi:sg('pvi',[['seg','en','Energy',[['rf','RF'],['cryo','Cryo'],['pfa','Pulsed field']]]]),
  tvp:sg('tvp',[['seg','acv','Access',[['j','IJ'],['f','Femoral']]]]),ppm:sg('ppm'),iabp:sg('iabp',[['seg','ratio','Ratio',[['1','1:1'],['2','1:2']]]]),imp:sg('imp',[['seg','ac','Device',[['cp','CP, femoral'],['55','5.5, axillary']]]]),ecmo:sg('ecmo',[['seg','ec','Configuration',[['va','VA'],['ep','ECPella'],['vv','VV'],['vav','V-AV'],['vva','VV-A'],['vp','V-P'],['lava','LAVA'],['cen','Central']]]]),
@@ -349,7 +421,7 @@ const PANEL={
  block:[['seg','hb','Conduction',[['0','Normal'],['1','2nd degree'],['2','Complete (3rd)']]],['seg','pace','Pacemaker',[['0','None'],['1','Single chamber'],['2','Dual chamber']]],['row',[['ecg','ECG']]],['see','tvp','See temp pacer'],['see','ppm','See PPM implant']],
  mitral:[['seg','mv','MR severity',[['0','None'],['1','Mild'],['2','Moderate'],['3','Severe']]],['row',[['clip','Clip'],['jet','Blood flow']]],['see','teer','See TEER procedure']],
  hcm:[['row',[['jet','Blood flow'],['leak','MR'],['my','Septal reduction']]]],
- coronary:[['seg','artery','Artery',[['1','LAD'],['2','LCx'],['3','RCA']]],['rng','narrow','Narrowing'],['seg','back','View',[['0','Front'],['1','Back']]],['seg','ex','Activity',[['0','Rest'],['1','Exertion']]],['seg','clotc','Clot',[['0','None'],['1','Partial'],['2','Complete']]],['row',[['stent','Stent']]],['see','pci','See PCI']],
+ coronary:[['seg','artery','Artery',[['1','LAD'],['2','LCx'],['3','RCA']]],['rng','narrow','Narrowing'],['seg','back','View',[['0','Front'],['1','Back']]],['seg','ex','Activity',[['0','Rest'],['1','Exertion']]],['seg','clotc','Clot',[['0','None'],['1','Partial'],['2','Complete']]],['row',[['stent','Stent']]],['see','pci','See PCI'],['see','cabg','CABG vs PCI'],['see','stress','See stress testing']],
  aortic:[['seg','av','Aortic stenosis',[['0','None'],['1','Mild'],['2','Moderate'],['3','Severe']]],['row',[['tavr','TAVR valve'],['avlens','En face valve'],['jet','Blood flow']]],['see','tavrp','See TAVR procedure']],
  endo:[['seg','valve','Valve',[['w','Mitral'],['q','Aortic']]],['row',[['veg','Vegetation'],['leak','Regurgitation']]],['act','emb','Embolize to brain']],
  failure:[['seg','ef','Ejection fraction',[['60','60%'],['40','40%'],['25','25%']]],['row',[['flow','Blood flow']]]]};
@@ -362,9 +434,9 @@ let tale='healthy',st=0,ex=0,labels=true,big=false,slow=false,pen=false,paused=m
 /* pictures: the set for the open condition loads first */
 const range=(p,n)=>Array.from({length:n},(_,i)=>p+i);
 const SETS={n:range('n',13),v:range('v',13),x:range('x',6),r:range('r',6),b:range('b',13),o:range('o',13),mr:['f','k'],my:['y'],h:range('h',5),g:range('g',6),extra:['c1','c2','c3','d1'],av:['s1','s2','s3','t'],veg:['w','q'],lens:['art','face'],body:['body','ba','bv'],p:range('p',13),ao:['z','gr'],ang:['xray','agl','ags','agr'],m:range('m',7).slice(1)};
-const NEED={tvp:['n','x','body'],ppm:['n','x','body'],iabp:['h','x','body'],imp:['v','x','body'],ecmo:['n','h','x','body','v'],dccv:['n','body','extra','x'],flutter:['n','extra'],aorta:['x','ao'],fluid:['n','p'],pci:['x','body','ang','lens'],tavrp:['b','x','body','av','lens'],laao:['n','x','body','extra'],teer:['v','x','body','mr'],pvi:['n','r','x','body'],cath:['x','body','ang'],rhc:['n','x','body'],healthy:['n'],afib:['n','extra'],block:['n'],coronary:['x','lens','m','r'],aortic:['v','b','av','lens'],mitral:['v','mr'],hcm:['o','my'],endo:['v','veg'],failure:['n','g','h']};
-const MD={healthy:'Normal anatomy',coronary:'CAD / ACS',afib:'AFib',flutter:'Atrial flutter',block:'AV block',failure:'HFrEF',aortic:'Aortic stenosis',mitral:'Mitral regurg',endo:'Endocarditis',hcm:'HOCM',aorta:'Ascending TAA',fluid:'Tamponade',cath:'Coronary angio',rhc:'RHC',pci:'PCI',tavrp:'TAVR',laao:'LAAO',teer:'Mitral TEER',pvi:'PVI ablation',dccv:'TEE / DCCV',tvp:'Temp pacer',ppm:'PPM implant',iabp:'IABP',imp:'Impella',ecmo:'ECMO'};
-const MDL={'Impella':'Impella CP','Shoulder artery':'Axillary artery','Heart pump':'Impella','External pacemaker':'External generator','Blood out':'Venous drainage','Blood back':'Return cannula','Pacing wire':'Pacing lead','Top lead':'RA lead','Bottom lead':'RV lead','Balloon':'IABP','Ultrasound probe':'TEE probe','Chest pads':'Defibrillator pads','Natural pacemaker':'SA node','Signal blocked':'AV node','Leaky mitral valve':'Mitral regurgitation','Thick wall':'Septal hypertrophy','Thinned area':'Septal reduction','Infected growth':'Vegetation','Stiff aortic valve':'Stenotic aortic valve','New valve':'TAVR valve','Fluid':'Effusion','Lung veins':'Pulmonary veins','Left atrial appendage':'LAA','Circumflex':'LCx','Right coronary':'RCA','Tight spot':'Stenosis','Wrist':'Radial','Groin':'Femoral','Neck':'Internal jugular','Left atrium':'LA','Right atrium':'RA','Left ventricle':'LV','Right ventricle':'RV','Pulmonary artery':'PA'};
+const NEED={htn:['v','b','x'],sync:['x'],vte:['x','body'],pad:['x','lens'],cabg:['x','m'],icd:['n','x','body'],crt:['h','x','body'],stress:['x'],peri:['n','p'],oh:['x'],tvp:['n','x','body'],ppm:['n','x','body'],iabp:['h','x','body'],imp:['v','x','body'],ecmo:['n','h','x','body','v'],dccv:['n','body','extra','x'],flutter:['n','extra'],aorta:['x','ao'],fluid:['n','p'],pci:['x','body','ang','lens'],tavrp:['b','x','body','av','lens'],laao:['n','x','body','extra'],teer:['v','x','body','mr'],pvi:['n','r','x','body'],cath:['x','body','ang'],rhc:['n','x','body'],healthy:['n'],afib:['n','extra'],block:['n'],coronary:['x','lens','m','r'],aortic:['v','b','av','lens'],mitral:['v','mr'],hcm:['o','my'],endo:['v','veg'],failure:['n','g','h']};
+const MD={htn:'Hypertension',sync:'Syncope / POTS',vte:'DVT / PE',pad:'PAD',cabg:'CABG',icd:'ICD',crt:'CRT',stress:'Stress testing',peri:'Pericarditis',oh:'Orthostasis',healthy:'Normal anatomy',coronary:'CAD / ACS',afib:'AFib',flutter:'Atrial flutter',block:'AV block',failure:'HFrEF',aortic:'Aortic stenosis',mitral:'Mitral regurg',endo:'Endocarditis',hcm:'HOCM',aorta:'Ascending TAA',fluid:'Tamponade',cath:'Coronary angio',rhc:'RHC',pci:'PCI',tavrp:'TAVR',laao:'LAAO',teer:'Mitral TEER',pvi:'PVI ablation',dccv:'TEE / DCCV',tvp:'Temp pacer',ppm:'PPM implant',iabp:'IABP',imp:'Impella',ecmo:'ECMO'};
+const MDL={'Thicker muscle':'LVH','Irritated sac':'Inflamed pericardium','Collarbone vein':'Axillary vein','Impella':'Impella CP','Shoulder artery':'Axillary artery','Heart pump':'Impella','External pacemaker':'External generator','Blood out':'Venous drainage','Blood back':'Return cannula','Pacing wire':'Pacing lead','Top lead':'RA lead','Bottom lead':'RV lead','Balloon':'IABP','Ultrasound probe':'TEE probe','Chest pads':'Defibrillator pads','Natural pacemaker':'SA node','Signal blocked':'AV node','Leaky mitral valve':'Mitral regurgitation','Thick wall':'Septal hypertrophy','Thinned area':'Septal reduction','Infected growth':'Vegetation','Stiff aortic valve':'Stenotic aortic valve','New valve':'TAVR valve','Fluid':'Effusion','Lung veins':'Pulmonary veins','Left atrial appendage':'LAA','Circumflex':'LCx','Right coronary':'RCA','Tight spot':'Stenosis','Wrist':'Radial','Groin':'Femoral','Neck':'Internal jugular','Left atrium':'LA','Right atrium':'RA','Left ventricle':'LV','Right ventricle':'RV','Pulmonary artery':'PA'};
 const nameOf=k=>ex?MD[k]:TALES[k][0];let menuEx=-1;
 function menu(){if(menuEx===ex)return;menuEx=ex;
   const GR=[['Conditions',CONDS],['Tests and procedures',TESTS.filter(k=>!MCS.includes(k))],[ex?'MCS':'Heart support',MCS]];
@@ -384,11 +456,13 @@ function pump(){clearTimeout(pumpT);const now=Date.now(),due=n=>!OK[n]&&!BUSY[n]
 const preload=pump;addEventListener('online',()=>{for(const n in TRY)TRY[n].at=0;pump();});
 
 /* the scene being shown: a story step, or the clinician's settings */
-const dress=q=>{if(MU[q.proc]){if(q.proc==='tvp'||q.proc==='ppm'){q.hb=2;q.pace=q.proc==='tvp'?(J>=2.4?1:0):(J>=4?2:0);}q.ec=q.ec||'va';q.ratio=q.ratio||1;q.l=procLabels(q);return q;}if(q.proc==='dccv'){q.af=J<4.7005;q.shk=shockT;q.clot=ex&&U.tclot==='1';if(J>=2&&J<=3&&q.j1>=3)q.lens='t';q.art=3;q.l=procLabels(q);return q;}q.af=q.proc==='laao'||(q.proc==='pvi'&&J<5);if((q.proc==='pci'||q.proc==='tavr')&&!q.lens&&q.j1>1&&!q.xr&&J>=(q.proc==='pci'?2:1.01))q.lens=q.proc==='pci'?'p':'q';q.l=procLabels(q);return q;};
+const dress=q=>{if(MU[q.proc]){if(q.proc==='tvp'||q.proc==='ppm'){q.hb=2;q.pace=q.proc==='tvp'?(J>=2.4?1:0):(J>=4?2:0);}q.ec=q.ec||'va';q.ratio=q.ratio||1;if(q.proc==='icd')q.shk=shockT;if(q.proc==='crt'){q.wide=J<4;q.biv=J>=4;}q.cv=q.cv||'both';q.l=procLabels(q);return q;}if(q.proc==='dccv'){q.af=J<4.7005;q.shk=shockT;q.clot=ex&&U.tclot==='1';if(J>=2&&J<=3&&q.j1>=3)q.lens='t';q.art=3;q.l=procLabels(q);return q;}q.af=q.proc==='laao'||(q.proc==='pvi'&&J<5);if((q.proc==='pci'||q.proc==='tavr')&&!q.lens&&q.j1>1&&!q.xr&&J>=(q.proc==='pci'?2:1.01))q.lens=q.proc==='pci'?'p':'q';q.l=procLabels(q);return q;};
 function scene(){
   if(!ex){const q=TALES[tale][1][st];return q.proc?dress({...q}):q;}
   if(tale==='cath'){const q={proc:'cath',acc:U.acc,j1:U.cs==='body'?1:2,xr:U.cs==='xray',side:U.side,sten:U.sten};q.l=procLabels(q);return q;}
-  if(SG[tale]){const q={proc:tale==='tavrp'?'tavr':tale,acc:tale==='pci'?U.acc:tale==='tvp'?U.acv:'f',ec:U.ec,ratio:+U.ratio,ac:U.ac,j1:SG[tale].find(z=>z[0]===U.stg)[2],en:U.en};q.xr=tale==='pci'&&U.stg==='result'&&U.sten!==2;q.lens=(tale==='pci'||tale==='tavrp')&&U.stg!=='body'&&!q.xr&&(tale==='pci'?'p':'q');return dress(q);}
+  if(SG[tale]){const q={proc:tale==='tavrp'?'tavr':tale,acc:tale==='pci'?U.acc:tale==='tvp'?U.acv:'f',ec:U.ec,ratio:+U.ratio,ac:U.ac,cv:U.cv,j1:SG[tale].find(z=>z[0]===U.stg)[2],en:U.en};q.xr=tale==='pci'&&U.stg==='result'&&U.sten!==2;q.lens=(tale==='pci'||tale==='tavrp')&&U.stg!=='body'&&!q.xr&&(tale==='pci'?'p':'q');return dress(q);}
+  if(tale==='htn'){const k=+U.hbp,bp=[[118,76],[134,84],[152,96],[152,96],[152,96],[122,76]][k];return k===4?{l:[],sc:'organs',bp}:{l:k===3?[['Thicker muscle',1.35,-1.35]]:[['Aorta',...at(520,130)],['Left ventricle',.92,-.55]],base:k===3?'b':'v',bp,lens:k===3?0:'w'};}if(tale==='sync')return{l:[],sc:'oh',oh:U.oh,ohc:'n',strip:1};if(tale==='vte')return{l:U.vte==='dvt'?[['Clot',...at(300,1040)]]:[],sc:'vte',vte:U.vte};if(tale==='pad')return{l:[],sc:'pad',pad:U.pad};
+  if(tale==='stress')return{l:[],sc:'stress',sph:+U.sph,kind:U.kind,meth:U.meth,abn:+U.abn};if(tale==='oh')return{l:[],sc:'oh',oh:U.oh,ohc:U.ohc};if(tale==='peri')return{l:[LV,RV].concat(U.pe?[['Fluid',.05,-1.52]]:U.infl?[['Irritated sac',...at(150,800)]]:[]),infl:U.infl,pe:U.pe,ecg:U.ecg};
   if(tale==='flutter')return{l:U.line?[RA,['Ablation line',-.52,-.02,-.93,.27]]:[RA,LA],flut:U.line?0:+U.flut,spark:U.line,line:U.line,ecg:U.ecg};
   if(tale==='aorta')return{l:[['Aorta',.62,2.42]].concat(U.ao==='n'?[]:[[U.ao==='z'?'Aneurysm':'Graft',-1.02,1.72,-.50,1.4]]),base:'x',ao:U.ao==='n'?0:U.ao};
   if(tale==='fluid')return{l:[RV,LV].concat(U.pe?[['Fluid',.05,-1.52]]:[]),pe:U.pe,drain:U.pe&&U.drain,ex:U.pe&&!U.drain};
@@ -416,7 +490,7 @@ function show(keep){
   menu();const s=scene(),n=TALES[tale][1].length;
   [...$('tabs').children].forEach(b=>b.dataset.v===tale?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
   [...$('mode').children].forEach(b=>press(b,+b.dataset.v===ex));
-  $('pkn').textContent=nameOf(tale);$('topics').querySelectorAll('button').forEach(b=>b.dataset.v===tale?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));
+  $('pkn').textContent=nameOf(tale);$('pick').classList.toggle('long',nameOf(tale).length>12);$('topics').querySelectorAll('button').forEach(b=>b.dataset.v===tale?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'));
   const cur=$('tabs').querySelector('[aria-current]');if(cur&&$('tabs').scrollWidth>$('tabs').clientWidth)$('tabs').scrollLeft=cur.offsetLeft-60;
   $('main').className=(ex?'ex':'')+(isProc()?' proc':'')+(opt?' opt':'');player();$('story').hidden=!!ex;$('panel').hidden=!ex;
   if(!ex){$('h').textContent=s.h;$('p').textContent=s.p;$('n').textContent=`${st+1} of ${n}`;$('see').hidden=!s.see;$('see').dataset.to=s.see||'';$('back').disabled=st===0;$('next').disabled=st===n-1;
@@ -442,10 +516,18 @@ function panel(){
 }
 /* the player runs a procedure start to finish; the step buttons still open any one part */
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,CHN={body:'Access and advance',guide:'Engage the guide',wire:'Wire across the lesion',balloon:'Inflate the balloon',stent:'Stent deployed',result:'Final angiogram',line:'Line up in the valve',open:'Deploy',cross:'Cross the septum',grasp:'Grasp the leaflets',done:'Withdraw',left:'Isolate the left veins',right:'Isolate the right veins',rv:'Lead to the RV apex',ra:'RA lead',cap:'Pacing with capture',gen:'Connect the generator',pace:'Dual chamber pacing',pos:'Position in the descending aorta',run:'Support running',drain:'Venous drainage cannula',ret:'Return cannula',heart:'Effect on the heart',vent:'Impella vents the LV',tee:'Probe behind the LA',echo:'Check the LAA',pads:'Place the pads',shock:'Synchronized shock',sinus:'Sinus rhythm'};
+const NM={cabgdz:'Multivessel disease',cabglima:'LIMA to the LAD',cabgsvg:'Vein grafts',cabgflow:'Flow through the grafts',cabgcmp:'CABG vs PCI',icdvf:'VF detected',icdshk:'Shock, back to sinus',crtlb:'LBBB: late left side',crtrv:'RA and RV leads',crtlv:'LV lead by coronary sinus',crtpace:'Biventricular pacing',icdrv:'Defibrillator lead'};
 let ch=0,auto=1,chT=0,opt=false,touching=false;
-const isProc=()=>!!ex,isT=()=>ex&&TESTS.includes(tale);
+const isProc=()=>!!ex,isT=()=>ex&&TESTS.includes(tale)&&!CC[tale];
 /* the story each condition plays through */
 const CC={
+ htn:[['Normal pressure',{hbp:'0'}],['Stage 1',{hbp:'1'}],['Stage 2',{hbp:'2'}],['Left ventricular hypertrophy',{hbp:'3'}],['Target organs',{hbp:'4'}],['Treated',{hbp:'5'}]],
+ sync:[['Vasovagal',{oh:'vaso'},11],['Orthostatic',{oh:'drop'},8],['POTS',{oh:'pots'},8],['Cardiac: sudden pause',{oh:'card'},11]],
+ vte:[['Deep vein thrombosis',{vte:'dvt'},6],['Clot travels',{vte:'go'},7],['Pulmonary embolism',{vte:'pe'},6],['Anticoagulation',{vte:'tx'},9]],
+ pad:[['Normal arteries',{pad:'n'}],['Femoral plaque',{pad:'pl'}],['Claudication',{pad:'walk'},8],['Exercise and medicine',{pad:'tx'}],['After stenting',{pad:'st'}]],
+ stress:[['Baseline at rest',{sph:0},4.5],['During stress',{sph:1},8],['Compare rest and stress',{sph:2},7]],
+ peri:[['Normal pericardium',{infl:0,pe:0,ecg:1}],['Acute pericarditis',{infl:1,pe:0,ecg:1},7],['With effusion',{infl:1,pe:1,ecg:0}]],
+ oh:[['Supine',{oh:'lie'},4],['Standing, normal response',{oh:'std'},8],['Orthostatic hypotension',{oh:'drop'},8],['With treatment',{oh:'help'},8]],
  healthy:[['Anatomy',{flow:0,spark:0,ecg:0}],['Blood flow',{flow:1,spark:0,ecg:0}],['Conduction',{flow:0,spark:1,ecg:1}]],
  coronary:[['Normal artery',{narrow:0,ex:'0',clotc:'0',stent:0}],['Moderate plaque',{narrow:50,ex:'0',clotc:'0',stent:0}],['Severe stenosis, at rest',{narrow:80,ex:'0',clotc:'0',stent:0}],['Ischemia with exertion',{narrow:80,ex:'1',clotc:'0',stent:0}],['Plaque rupture, partial clot',{narrow:55,ex:'0',clotc:'1',stent:0}],['Complete occlusion',{narrow:55,ex:'0',clotc:'2',stent:0}],['After stenting',{narrow:55,ex:'0',clotc:'0',stent:1}]],
  afib:[['Sinus rhythm',{rhythm:'nsr',clot:0,dev:0,ecg:1}],['AFib',{rhythm:'af',clot:0,dev:0,ecg:1}],['LAA thrombus',{rhythm:'af',clot:1,dev:0,ecg:0}],['Embolic stroke',{rhythm:'af',clot:1,dev:0,ecg:0},10.5,1],['Watchman in place',{rhythm:'af',clot:0,dev:1,ecg:0}]],
@@ -459,10 +541,10 @@ const CC={
  aorta:[['Normal aorta',{ao:'n'}],['Ascending aneurysm',{ao:'z'}],['Graft repair',{ao:'gr'}]],
  fluid:[['No effusion',{pe:0,drain:0}],['Tamponade',{pe:1,drain:0}],['Pericardiocentesis',{pe:1,drain:1},9.5]]};
 const same=c=>Object.entries(c[1]).every(([k,v])=>String(U[k])===String(v));
-function chapters(){if(!TESTS.includes(tale))return CC[tale];
+function chapters(){if(CC[tale])return CC[tale];
   if(tale==='cath')return[['Access and advance',{cs:'body',side:'L'}],['Engage the left main',{cs:'heart',side:'L'}],['Left coronary angiogram',{cs:'xray',side:'L'}],['Engage the RCA',{cs:'heart',side:'R'}],['Right coronary angiogram',{cs:'xray',side:'R'}]];
   if(tale==='rhc')return[['body','Access and advance'],['ra','Right atrium'],['rv','Right ventricle'],['pa','Pulmonary artery'],['pw','Wedge']].map(([k,n])=>[n,{rs:k}]);
-  const a=SG[tale].map(([k])=>[tale==='dccv'&&k==='body'?'Pass the probe':tale==='pvi'&&k==='done'?'Veins isolated':tale==='tvp'&&k==='rv'?'Wire to the RV apex':tale==='imp'&&k==='cross'?'Cross the aortic valve':tale==='iabp'&&k==='run'?'Counterpulsation':tale==='ecmo'&&k==='run'?'Circuit running':CHN[k],{stg:k}]);
+  const a=SG[tale].map(([k])=>[tale==='dccv'&&k==='body'?'Pass the probe':tale==='pvi'&&k==='done'?'Veins isolated':NM[tale+k]?NM[tale+k]:tale==='tvp'&&k==='rv'?'Wire to the RV apex':tale==='imp'&&k==='cross'?'Cross the aortic valve':tale==='iabp'&&k==='run'?'Counterpulsation':tale==='ecmo'&&k==='run'?'Circuit running':CHN[k],{stg:k}]);
   if(tale==='ecmo'&&U.ec!=='ep')a.length=4;if(tale==='dccv'&&U.tclot==='1'){a.length=3;a[2][0]='LAA thrombus: defer shock';}return a;}
 const goalAt=i=>{Object.assign(U,chapters()[i][1]);return scene().j1;};
 function jump(i,play=1){const C=chapters();i=Math.max(0,Math.min(C.length-1,i));if(!isT()){Object.assign(U,C[i][1]);ch=i;chT=0;T0=T;hurtMI=0;if(!RM)paused=false;embAt=C[i][3]?T:null;show(true);return;}const j=i?goalAt(i-1):0,sd=U.side;goalAt(i);ch=i;chT=0;auto=play;J=tale==='cath'&&i&&U.side!==sd?1.001:j;CAM=tale==='dccv'?camT(J,J):MU[SG[tale]&&tale]?camM(tale,J,J):J>1?1:0;XR=0;XV=tale==='pvi'&&J>=3?1:0;shockT=null;held=0;if(!RM)paused=false;show(true);}
@@ -486,19 +568,19 @@ $('panel').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b
   if(d.k&&isT()&&!['pr','ratio'].includes(d.k)){U[d.k]=d.s;
     if(d.k==='tclot')jump(d.s==='1'?2:0,d.s==='1'?0:1);
     else if(d.k==='stg'||d.k==='rs'||d.k==='cs'||d.k==='side'){if(tale==='dccv'&&!['body','tee','echo'].includes(U.stg))U.tclot='0';if(tale==='ecmo'&&U.stg==='vent')U.ec='ep';if(d.k==='side'&&U.cs==='body')U.cs='heart';jump(chapters().findIndex(c=>Object.entries(c[1]).every(([k,v])=>U[k]===v||k==='side'&&v==='L'&&U.cs==='body')),0);}
-    else jump(d.k==='en'||d.k==='ec'?2:0);
+    else if(d.k==='cv')jump(4,0);else jump(d.k==='en'||d.k==='ec'?2:0);
     $('panel').querySelector(`[data-k="${d.k}"][data-s="${d.s}"]`)?.focus({preventScroll:true});return;}
   if(d.k){U[d.k]=d.s;if(d.k==='clotc'){hurtMI=0;if(+d.s)U.stent=0;}if(d.k==='artery'){hurtMI=0;U.back=d.s==='3'?'1':'0';}if(d.k==='back'&&d.s==='1'&&U.artery==='1')U.artery='3';if(d.k==='av')U.tavr=0;if(d.k==='acc'||d.k==='acv'){J=0;CAM=0;if(U.cs==='xray')U.cs='heart';}if(d.k==='cs'&&d.s==='body'||(d.k==='rs'||d.k==='stg')&&d.s==='body'){J=0;}if(d.k==='side'&&U.cs==='heart')J=Math.min(J,1.001);if(d.k==='side')DY=T;if(d.k==='side'&&d.s==='R'&&U.cs==='body')U.cs='heart';refocus=`[data-k="${d.k}"][data-s="${d.s}"]`;}
   else if(d.t){U[d.t]=U[d.t]?0:1;if(d.t==='stent'&&U.stent)U.clotc='0';refocus=`[data-t="${d.t}"]`;}
   else if(b.id==='act'){if(d.a==='go'){if(SG[tale]&&U.stg==='body')U.stg=SG[tale][SG[tale].length-1][0];J=0;CAM=0;if(U.cs==='xray')U.cs='heart';}else embAt=T;if(paused)paused=false;refocus='#act';}
   else{const x=d.x;refocus=`[data-x="${x}"]`;if(x==='opt')opt=!opt;if(x==='labels')labels=!labels;if(x==='big')big=!big;if(x==='slow')slow=!slow;if(x==='pause')paused=!paused;if(x==='pen'){pen=!pen;ink.className=pen?'on':'';}if(x==='wipe')wipe();if(x==='in')zoom(1.4);if(x==='out')zoom(1/1.4);}
-  if(!isT()&&(d.k||d.t)){const i=CC[tale].findIndex(same);if(i>=0)ch=i;}show(true);if(d.t==='clot'||d.t==='dev'||d.t==='drain')T0=T;const rf=$('panel').querySelector(refocus);if(rf){rf.focus({preventScroll:true});const w=rf.parentNode;if(w.scrollWidth>w.clientWidth)w.scrollLeft=rf.offsetLeft-w.offsetLeft-w.clientWidth/2+rf.offsetWidth/2;}};
+  if(!isT()&&(d.k||d.t)){const i=CC[tale].findIndex(same);if(i>=0)ch=i;}show(true);if(d.t==='clot'||d.t==='dev'||d.t==='drain'||d.k==='oh'||d.k==='ohc'||d.k==='vte'||d.k==='pad'||d.k==='meth')T0=T;const rf=$('panel').querySelector(refocus);if(rf){rf.focus({preventScroll:true});const w=rf.parentNode;if(w.scrollWidth>w.clientWidth)w.scrollLeft=rf.offsetLeft-w.offsetLeft-w.clientWidth/2+rf.offsetWidth/2;}};
 $('panel').oninput=e=>{const k=e.target.dataset.k;if(!k)return;U[k]=+e.target.value;auto=0;player();$('rv').textContent=U[k]+'%';const sm=$('panel').querySelector('.gt [aria-pressed=true] small');if(sm)sm.textContent=U[k]+'%';draw();};
 
 /* zoom, pan and pen */
 let Z=1,px=0,py=0;const plate=$('plate');
 function place(){const w=plate.clientWidth,h=plate.clientHeight;px=Math.min(0,Math.max(w*(1-Z),px));py=Math.min(0,Math.max(h*(1-Z),py));$('world').style.transform=`translate(${px}px,${py}px) scale(${Z})`;plate.classList.toggle('pan',Z>1);}
-const FOC={tvp:[.45,.5],ppm:[.45,.5],iabp:[.65,.5],imp:[.55,.45],ecmo:[.5,.6],dccv:[.6,.4],flutter:[.3,.42],aorta:[.4,.3],fluid:[.5,.6],pci:[.5,.6],tavrp:[.45,.45],laao:[.72,.36],teer:[.68,.5],pvi:[.35,.42],cath:[.5,.5],rhc:[.45,.5],healthy:[.5,.5],afib:[.74,.34],coronary:[.5,.6],block:[.35,.6],mitral:[.68,.52],hcm:[.55,.6],aortic:[.48,.45],endo:[.62,.45],failure:[.65,.65]};
+const FOC={htn:[.5,.5],sync:[.4,.4],vte:[.5,.45],pad:[.35,.7],cabg:[.5,.6],icd:[.45,.5],crt:[.6,.5],stress:[.5,.5],peri:[.5,.6],oh:[.4,.4],tvp:[.45,.5],ppm:[.45,.5],iabp:[.65,.5],imp:[.55,.45],ecmo:[.5,.6],dccv:[.6,.4],flutter:[.3,.42],aorta:[.4,.3],fluid:[.5,.6],pci:[.5,.6],tavrp:[.45,.45],laao:[.72,.36],teer:[.68,.5],pvi:[.35,.42],cath:[.5,.5],rhc:[.45,.5],healthy:[.5,.5],afib:[.74,.34],coronary:[.5,.6],block:[.35,.6],mitral:[.68,.52],hcm:[.55,.6],aortic:[.48,.45],endo:[.62,.45],failure:[.65,.65]};
 function zoom(k){const w=plate.clientWidth,h=plate.clientHeight,first=Z===1,o=Z;Z=Math.max(1,Math.min(4,Z*k));if(Z<1.05)Z=1;const[a,b]=first?[FOC[tale][0]*w,FOC[tale][1]*h]:[(w/2-px)/o,(h/2-py)/o];px=w/2-a*Z;py=h/2-b*Z;place();}
 let drag=null,pinch=null;const fingers=new Map();
 const at2=()=>{const[a,b]=[...fingers.values()],r=plate.getBoundingClientRect();return{d:Math.hypot(a[0]-b[0],a[1]-b[1]),x:(a[0]+b[0])/2-r.left,y:(a[1]+b[1])/2-r.top};};
@@ -515,7 +597,7 @@ ink.onpointerup=ink.onpointercancel=()=>{pt=null;};
 
 /* topic panel: slides up from the bottom, within thumb reach */
 const sheet_=$('sheet'),shut=()=>{if(!sheet_.open)return;sheet_.classList.add('out');setTimeout(()=>{sheet_.classList.remove('out');sheet_.close();sheet_.style.transform='';},RM?0:170);};
-$('pick').onclick=()=>{sheet_.style.transform='';sheet_.showModal();const c=$('topics').querySelector('[aria-current]');c?.focus({preventScroll:true});c?.scrollIntoView({block:'nearest'});};
+$('pick').onclick=()=>{sheet_.style.transform='';sheet_.showModal();const c=$('topics').querySelector('[aria-current]');sheet_.focus({preventScroll:true});c?.scrollIntoView({block:'nearest'});};
 $('topics').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;shut();if(v!==tale){tale=v;reset();mark();show();}};
 $('shx').onclick=shut;sheet_.oncancel=e=>{e.preventDefault();shut();};
 let sy=null;sheet_.onclick=e=>{if(e.target===sheet_)shut();};
@@ -523,7 +605,7 @@ $('grab').onpointerdown=e=>{if(e.target.closest('button'))return;sy=e.clientY;$(
 $('grab').onpointermove=e=>{if(sy!=null)sheet_.style.transform=`translateY(${Math.max(0,e.clientY-sy)}px)`;};
 $('grab').onpointerup=$('grab').onpointercancel=e=>{if(sy==null)return;const d=e.clientY-sy;sy=null;if(d>60)shut();else sheet_.style.transform='';};
 const mark=()=>history.replaceState(null,'','#'+(ex?'explain-':'')+tale);
-function reset(){st=0;grp=0;U.cs='body';U.rs='body';U.stg=tale==='ecmo'?'drain':'body';U.side='L';U.drain=0;ch=0;auto=TESTS.includes(tale)?1:0;chT=0;opt=false;XR=0;XV=0;shockT=null;J=0;CAM=0;big=false;Z=1;place();wipe();}
+function reset(){st=0;grp=0;U.cs='body';U.rs='body';U.stg=tale==='ecmo'?'drain':tale==='cabg'?'dz':tale==='crt'?'lb':'body';U.cv='both';U.side='L';U.drain=0;ch=0;auto=CC[tale]?0:1;chT=0;opt=false;XR=0;XV=0;shockT=null;J=0;CAM=0;big=false;Z=1;place();wipe();}
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b){tale=b.dataset.v;reset();mark();show();}};
 $('mode').onclick=e=>{const b=e.target.closest('button');if(b){ex=+b.dataset.v;if(!ex){pen=false;ink.className='';slow=false;}reset();mark();show();}};
 const step=d=>{if(isProc()){jump(ch+d);return;}const n=st+d;if(!ex&&n>=0&&n<TALES[tale][1].length){st=n;show();}};
@@ -648,13 +730,14 @@ function strip(s,t){
   const x0=40,w=920,y0=1040,h=128,gs=(x,q)=>Math.exp(-x*x/(2*q*q));
   g.save();g.beginPath();g.roundRect(x0,y0,w,h,16);g.fillStyle='rgba(255,250,244,.95)';g.fill();g.strokeStyle='#d9b9b0';g.lineWidth=2;g.stroke();g.clip();
   g.strokeStyle='rgba(200,90,80,.18)';g.lineWidth=1;g.beginPath();for(let x=x0;x<x0+w;x+=23){g.moveTo(x,y0);g.lineTo(x,y0+h);}for(let y=y0;y<y0+h;y+=23){g.moveTo(x0,y);g.lineTo(x0+w,y);}g.stroke();
-  const V=s.hb!=null?VP:beats.map(b=>({t:b})),sk=s.shk,AF=q=>sk!=null?q<sk:s.af,P=s.hb!=null?AP_.map(p=>p.t+PR-.17):s.flut?[]:beats.filter(b=>!AF(b)&&b!==sk).map(b=>b-.17);
+  const V=s.hb!=null?VP:beats.map(b=>({t:b})),sk=s.shk,ic=s.proc==='icd',VF=q=>ic&&vf0!=null&&q>vf0&&(sk==null||q<sk),AF=q=>ic?0:sk!=null?q<sk:s.af,P=s.hb!=null?AP_.map(p=>p.t+PR-.17):s.flut?[]:beats.filter(b=>!AF(b)&&b!==sk&&!VF(b)).map(b=>b-.17);
   g.strokeStyle='#2a1c1a';g.lineWidth=4;g.lineJoin='round';g.beginPath();
-  for(let i=0;i<=460;i++){const q=t-5*(1-i/460);let y=s.flut?-.26*(k=>k<.7?k/.7:(1-k)/.3)((((q/.3)%1)+1)%1)+.08:AF(q)?.05*Math.sin(q*37)+.035*Math.sin(q*52+1):0;if(sk!=null){const d=q-sk;y+=1.5*gs(d-.03,.018)-.75*gs(d-.10,.05);}for(const p of P)if(Math.abs(q-p)<.12)y+=.15*gs(q-p,.024);
-   for(const b of V){const d=q-b.t;if(d<-.15||d>.6)continue;y+=b.pc||(s.hb===2&&!s.pace)?.95*gs(d-.02,.032)-.42*gs(d-.10,.035)-.22*gs(d-.30,.055)+(b.pc?1.25*gs(d+.055,.0045):0):-.1*gs(d+.028,.010)+gs(d,.012)-.26*gs(d-.03,.012)+.26*gs(d-.27,.045);}
+  for(let i=0;i<=460;i++){const q=t-5*(1-i/460);let y=s.flut?-.26*(k=>k<.7?k/.7:(1-k)/.3)((((q/.3)%1)+1)%1)+.08:AF(q)?.05*Math.sin(q*37)+.035*Math.sin(q*52+1):0;if(sk!=null){const d=q-sk;y+=1.5*gs(d-.03,.018)-.75*gs(d-.10,.05);}if(VF(q))y+=(.30+.13*Math.sin(q*4.3))*Math.sin(q*31+2.2*Math.sin(q*3.7));else for(const p of P)if(Math.abs(q-p)<.12)y+=.15*gs(q-p,.024);
+   for(const b of V){const d=q-b.t;if(d<-.15||d>.6||VF(b.t)||VF(q))continue;if(s.infl)y+=.30*(sm(.03,.06,d)-sm(.22,.42,d))-.055*(sm(-.13,-.11,d)-sm(-.05,-.035,d));if(s.biv)y+=1.1*gs(d+.05,.0045)+.9*gs(d+.022,.0045);y+=b.pc||s.wide||(s.hb===2&&!s.pace)?.95*gs(d-.02,.032)-.42*gs(d-.10,.035)-.22*gs(d-.30,.055)+(b.pc?1.25*gs(d+.055,.0045):0):-.1*gs(d+.028,.010)+gs(d,.012)-.26*gs(d-.03,.012)+.26*gs(d-.27,.045);}
    g.lineTo(x0+i*2,y0+h*.70-y*h*.50);}
   g.stroke();if(s.proc==='dccv'&&J>=4&&s.af){g.fillStyle='#b3121f';for(const b of V){const x=x0+(b.t-t+5)*184;if(b.t<=t&&x>x0){g.beginPath();g.moveTo(x-9,y0+8);g.lineTo(x+9,y0+8);g.lineTo(x,y0+22);g.fill();}}}
   if(s.proc==='dccv'&&ex){g.font="700 29px 'Atkinson Hyperlegible',system-ui,sans-serif";g.textBaseline='middle';g.lineWidth=8;g.strokeStyle='#fffaf4';const x=s.af?(J>=4?'AFib, synced':'AFib'):'Normal rhythm';g.strokeText(x,x0+16,y0+h-15);g.fillStyle='#1c1a1a';g.fillText(x,x0+16,y0+h-15);}
+  if(ic&&ex){g.font="700 29px 'Atkinson Hyperlegible',system-ui,sans-serif";g.textBaseline='middle';g.lineWidth=8;g.strokeStyle='#fffaf4';const x=VF(t)?(J>3.9?'VF, charging':'VF'):sk!=null&&t-sk<2.5?'Shock delivered':'Sinus rhythm';g.strokeText(x,x0+16,y0+h-15);g.fillStyle=VF(t)?'#b3121f':'#1c1a1a';g.fillText(x,x0+16,y0+h-15);}
   g.restore();}
 
 /* ---- catheter procedures: whole body first, then the camera moves in on the heart ---- */
@@ -715,7 +798,7 @@ const SVCL=[[690,402],[640,372],[600,358],[562,357],[500,370],[450,386],[445,412
  TBV=pth([[407,1075],[408,1150],[470,1172],[640,1168],[752,1120]]),TBA=pth([[846,968],[760,935],[665,1010],[618,1120]]),TBN=pth([[846,968],[930,840],[985,560],[900,250],[660,90],[470,60],[438,100]]);
 const AXB=pcurve([[-1.62,2.42],[-1.30,2.68],[-.72,2.86],[-.29,2.74],[-.20,2.55],[-.14,2.3],[-.11,2.0],[-.05,1.75]]),IMX=curve([...SUB,[-.13,.95],[.06,.62],[.34,.14],[.56,-.22],[.64,-.36]]);
 const mk2=()=>{const c=document.createElement('canvas');c.width=1000;c.height=1190;return c.getContext('2d');},buf2=mk2(),buf3=mk2();
-const camM=(p,j,q)=>{const c=MU[p].cam;if(q<=0)return 0;const k=j>=q?Math.ceil(q)-1:Math.floor(j+1e-6);return c[Math.max(0,Math.min(c.length-1,k))];};
+const camM=(p,j,q)=>{const c=MU[p].cam;if(q<=0)return c[0];const k=j>=q?Math.ceil(q)-1:Math.floor(j+1e-6);return c[Math.max(0,Math.min(c.length-1,k))];};
 const dotTip=(p,r=10)=>{g.fillStyle='#fffaf2';g.beginPath();g.arc(...p,r,0,7);g.fill();g.fillStyle='#14346b';g.beginPath();g.arc(...p,r*.65,0,7);g.fill();};
 const flowOn=(cv,t,col,sp=150,gap=80,a=1)=>{g.save();g.globalAlpha*=a;for(let d=(t*sp)%gap;d<cv.L-6;d+=gap)arrow(cv,d,col);g.restore();};
 const beads=(cv,t,col,sp=120,gap=34,r=5.5)=>{for(let d=(t*sp)%gap;d<cv.L;d+=gap){g.fillStyle=col;g.beginPath();g.arc(...cv.at(d),r,0,7);g.fill();}};
@@ -788,20 +871,146 @@ const EC2={va:{d:[dF],r:[rF],dl:[LD],rl:[LR],hl:[HD,HR]},ep:{d:[dF],r:[rF],dl:[L
  vp:{d:[[...dJ,17]],r:[[...rP,8]],dl:[['RA drainage',...at(255,170)]],rl:[['Return to PA',...at(720,400)]],hl:[['RA drainage',...at(120,560)],['Return to PA',...at(700,120)]]},
  lava:{d:[dLA],r:[rF],dl:[LD],rl:[LR],hl:[['RA drainage',...at(120,560)],['LA drainage',...at(610,520)],HR]},cen:{d:[dC],r:[rC],dl:[['RA cannula',...at(250,480)]],rl:[['Aortic cannula',...at(730,440)]],hl:[['RA cannula',...at(120,240)],['Aortic cannula',...at(480,60)]]}};
 const IMUP=curve([[-.20,1.22],[-.22,1.55],[-.02,2.0],[.35,2.13],[.66,2.07],[.94,1.82],[1.01,1.3]]),RTC=curve([[-.88,.95],[-.80,.32],[-.45,-.15],[-.18,-.34],[-.06,.1],[-.05,.7],[.06,1.2],[.30,1.55],[.78,1.76],[1.34,1.83]]);
+/* ---- bypass surgery, ICD, CRT, pericarditis, standing blood pressure and stress tests ---- */
+const tx=(s,x,y,z,c='#1c1a1a',al='left',w=700)=>{g.font=`${w} ${z}px 'Atkinson Hyperlegible',system-ui,sans-serif`;g.textAlign=al;g.textBaseline='alphabetic';g.fillStyle=c;g.fillText(s,x,y);};
+const wrap=(s,x,y,w,z,lh,c)=>{g.font=`700 ${z}px 'Atkinson Hyperlegible',system-ui,sans-serif`;let l='',n=0;for(const k of s.split(' ')){const q=l?l+' '+k:k;if(g.measureText(q).width>w&&l){tx(l,x,y+n++*lh,z,c,'center');l=k;}else l=q;}tx(l,x,y+n*lh,z,c,'center');return n+1;};
+const card=(x,y,w,h)=>{g.fillStyle='rgba(60,30,20,.10)';g.beginPath();g.roundRect(x+2,y+7,w,h,22);g.fill();g.fillStyle='rgba(255,252,247,.96)';g.strokeStyle='#dccabd';g.lineWidth=2.5;g.beginPath();g.roundRect(x,y,w,h,22);g.fill();g.stroke();};
+const NAT={1:pth([[570,572],[572,640],[557,720],[562,800],[580,880],[615,960],[668,1036]]),2:pth([[570,572],[625,606],[690,620],[765,630],[800,700],[820,770],[833,832]]),3:pth([[393,597],[310,625],[245,665],[212,720],[212,780],[228,830],[245,870]])},
+ LIMA=pth([[652,62],[712,170],[820,340],[812,490],[740,650],[655,790],[588,900]]),SV2=pth([[416,300],[520,352],[690,412],[842,520],[868,640],[814,748]]),SV3=pth([[388,392],[366,480],[326,570],[284,670],[258,770],[230,838]]),
+ BLK=[[558,696,1.65],[668,617,.12],[232,680,2.25]];
+function cabgArt(t,lm,sv,flow,pci){
+  const need=[pci?0:1-sm(.85,1,lm),pci?0:1-sm(.85,1,sv),pci?0:1-sm(.85,1,sv)];g.save();const A=g.globalAlpha;g.globalCompositeOperation='multiply';need.forEach((a,i)=>{if(a>0){g.globalAlpha=A*a*.62*(.85+.15*Math.sin(t*3));g.drawImage(wash(i+1,'#a78bc4'),0,0,1000,1190);}});g.restore();
+  BLK.forEach(([x,y,an])=>{g.save();g.translate(x,y);g.rotate(an);if(pci){mesh(0,0,0,30,14,'#5d6974',1,3);g.restore();return;}g.fillStyle='#f3dc86';g.strokeStyle='#9c7a1c';g.lineWidth=2;for(const k of[-1,1]){g.beginPath();g.ellipse(0,k*8,20,7,0,0,7);g.fill();g.stroke();}g.fillStyle='#8e1420';g.fillRect(-15,-1.6,30,3.2);g.restore();g.save();g.lineWidth=9;g.strokeStyle='#fffaf2';g.beginPath();g.arc(x,y,34,0,7);g.stroke();g.lineWidth=4;g.strokeStyle='#2a1c1a';g.stroke();g.restore();});
+  if(pci){for(const k in NAT)beads(NAT[k],t,'#ffe9e4',170,46,5);return;}
+  if(sv>0){for(const cv of[SV2,SV3]){pipe(cv,cv.L*sv,17,1,'#5470bd','#b9cbf0');if(sv<1)dotTip(cv.at(cv.L*sv),10);}}
+  if(lm>0){pipe(LIMA,LIMA.L*lm,17,1,'#cf2f36','#f6a79c');if(lm<1)dotTip(LIMA.at(LIMA.L*lm),10);}
+  if(flow){beads(LIMA,t,'#fff3f0',190,46,6);beads(SV2,t,'#fff3f0',190,46,6);beads(SV3,t,'#fff3f0',190,46,6);}}
+function sideBySide(t){
+  const b2=buf3;b2.clearRect(0,0,1000,1190);b2.drawImage(buf,0,0);g.clearRect(0,0,1000,1190);
+  for(const[k,x,n]of[[1,0,ex?'PCI':'Stents'],[0,500,ex?'CABG':'Bypass surgery']]){tx(n,x+250,58,46,'#1c1a1a','center');g.save();g.translate(x+42,66);g.scale(.415,.415);g.drawImage(b2.canvas,0,0);cabgArt(t,1,1,1,k);g.restore();}
+  g.strokeStyle='#d8c6b8';g.lineWidth=3;g.beginPath();g.moveTo(500,24);g.lineTo(500,1172);g.stroke();
+  const R=ex?[['Approach','Radial or femoral access','Sternotomy, usually on bypass'],['Hospital','Often same day or overnight','About a week'],['Recovery','Days','6 to 12 weeks'],['Trade-offs','More repeat procedures and later MI','More early stroke, fewer repeats'],['Often favored','Focal disease, high surgical risk','Diabetes with multivessel LAD disease, complex left main']]
+   :[['How it’s done','Thin tube through the wrist or groin','Open-heart surgery'],['How it helps','Props open the tight spot','Makes a new path around it'],['Hospital stay','Often home the same or next day','About a week'],['Recovery','Usually days','6 to 12 weeks'],['Later on','More likely to need a repeat','Less likely to need a repeat']];
+  let y=612;for(const[h,a,b]of R){tx(h,500,y,27,'#8a4a3a','center');const m=g.measureText(h).width;g.clearRect(500-m/2-12,y-26,m+24,34);tx(h,500,y,27,'#8a4a3a','center');const n=Math.max(wrap(a,250,y+36,450,31,33,'#1c1a1a'),wrap(b,750,y+36,450,31,33,'#1c1a1a'));y+=36+n*33+(ex?20:30);}}
+let vf0=null;
+const coil=(cv,a,b)=>{g.save();g.lineCap='round';for(const[w,c]of[[20,'#fffaf2'],[14,'#7a8793']]){g.lineWidth=w;g.strokeStyle=c;lin(cv,a,b);g.stroke();}g.strokeStyle='#dfe6ec';g.lineWidth=2.5;for(let d=a+4;d<b;d+=8){const p=cv.at(d),n=cv2t(cv,d)+Math.PI/2-.35;g.beginPath();g.moveTo(p[0]-7*Math.cos(n),p[1]-7*Math.sin(n));g.lineTo(p[0]+7*Math.cos(n),p[1]+7*Math.sin(n));g.stroke();}g.restore();};
+const pipeR=(cv,a,b,w,al)=>{if(b-a<2)return;g.save();g.globalAlpha*=al;g.lineCap='round';for(const[k,c]of[[w+6,'#fffaf2'],[w,'#46525e'],[w*.34,'#c3cdd6']]){g.lineWidth=k;g.strokeStyle=c;lin(cv,a,b);g.stroke();}g.restore();};
+const CSL=curve([[-.99,2.5],[-.99,1.4],[-1.0,.74],[-.82,.42],[-.52,.32],[-.05,.42],[.5,.46],[1.05,.38],[1.42,.12],[1.55,-.22],[1.52,-.60]]),LVR=curve([[1.52,-.60],[1.40,-1.1],[.95,-1.43],[.45,-1.15]]);
+const canBody=(t,A)=>{const u=J;lead(BL2,BL2.L*Math.min(1,u),6);};
+Object.assign(MU,{
+ cabg:{r:[2.4,3.8,4,3.6,5],cam:[1,1,1,1,1],k:'x',fix:1,
+  l:(q)=>q.j1>=5&&J>=4.02?(q.cv==='both'?[]:q.cv==='pci'?[['Stents',...at(690,520)]]:[['LIMA graft',...at(850,250)],['Vein grafts',...at(180,520)]]):J<1.02?[['Blockages',...at(420,740)]]:[['LIMA graft',...at(850,250)]].concat(J>=2.02?[['Vein graft',...at(170,500)],['Vein graft',...at(880,560)]]:[]),
+  body(){},heart(s,t){if(s.j1>=5&&J>=4.02){if(s.cv==='both')sideBySide(t);else cabgArt(t,1,1,1,s.cv==='pci');}else cabgArt(t,Math.max(0,Math.min(1,J-1)),Math.max(0,Math.min(1,J-2)),J>=3.02,0);}},
+ icd:{r:[3.4,3.6,3,4.5,4.5],cam:[0,1,0,1,1],k:'n',ecg:1,
+  l:(q,h)=>h?(J<2.05?[RA,RV,['ICD lead',...at(500,160)]]:[['Shock coil',...at(330,800)],['ICD lead',...at(500,160)]]):J>=2?[['ICD',...at(800,500)]]:[['Collarbone vein',...at(720,330)]],
+  body(s,t){const u=Math.min(1,J);if(J>=2)pipe(pth([[690,402],[712,425],[700,458]]),1e3,7,sm(2.1,2.7,J),'#46525e','#c3cdd6');lead(BL2,J>=2?BL2.L:BL2.L*u,6);if(J<1){dotTip(BL2.at(BL2.L*u));port(BL2,t,1);}if(J>=2){const a=sm(2.1,2.8,J);g.save();g.globalAlpha*=a;can(694,476+30*(1-a),1.12);g.restore();}},
+  heart(s,t){const d=RVj.L*Math.max(.12,Math.min(1,J-1)),sh=shockT==null?0:Math.max(0,1-(t-shockT)/.6),a=Math.max(0,d-190),b=Math.max(0,d-48);if(sh>0){const p=RVj.at((a+b)/2),w=g.createRadialGradient(...p,10,...p,430);w.addColorStop(0,`rgba(255,236,160,${.95*sh})`);w.addColorStop(1,'rgba(255,214,90,0)');g.fillStyle=w;g.beginPath();g.arc(...p,430,0,7);g.fill();}lead(RVj,d,10);if(b>20)coil(RVj,a,b);}},
+ crt:{r:[4,3.8,4.6,3,4],cam:[1,1,1,0,1],k:'h',fix:1,ecg:1,
+  l:(q,h)=>!h?[['CRT device',...at(810,500)]]:J<1.02?[['Late signal',...at(850,860)],RV,LV]:J<2.02?[['RA lead',...at(405,440)],['RV lead',...at(545,905)]]:[['LV lead',...at(880,560)],['RV lead',...at(545,905)]],
+  body(s,t){if(J>=3){pipe(pth([[690,402],[712,425],[700,458]]),1e3,7,sm(3.1,3.7,J),'#46525e','#c3cdd6');lead(BL2,BL2.L,8);const a=sm(3.1,3.8,J);g.save();g.globalAlpha*=a;can(694,476+30*(1-a),1.1);g.restore();}},
+  heart(s,t,tau,ta){const v=.42-ta,q0=v>0?v:tau+.42,u=Math.max(0,Math.min(1,J-1)),w=Math.max(0,Math.min(1,J-2)),on=J>=4;
+   TOP.forEach(q=>trail(q,q0/.26));
+   if(w>0){const D=CSL.L*w,a=CSL.L*near(CSL,-.52,.32),b=CSL.L*near(CSL,1.42,.12);pipeR(CSL,0,Math.min(D,a),8,1);pipeR(CSL,a,Math.min(D,b),8,.34);pipeR(CSL,b,D,8,1);dotTip(CSL.at(D),10);}
+   if(u>0){lead(RVj,RVj.L*Math.max(.12,u));lead(RAl,RAl.L*Math.max(.15,u));}
+   if(on){const k=q0-.36;if(k>0&&k<.5){glow(...RVj.at(RVj.L),40,1-k/.5);glow(...CSL.at(CSL.L),40,1-k/.5);PACE.slice(0,1).forEach(q=>trail(q,k/.26,10));trail(LVR,k/.26,10);trail(curveS,k/.26,10);}}
+   else{trail(LOW[1],(q0-.40)/.22,10);trail(PACE[1],(q0-.50)/.62,12);}}}});
+const curveS=curve([[.14,-.97],[.45,-1.15],[.70,-1.30]]);
+/* pericarditis: a red, irritated rim where the sac meets the heart */
+const RIM={};function rim(f){if(RIM[f])return RIM[f];const p=f.replace('n','p');if(!OK[f]||!OK[p])return BLANK;const mk=()=>{const c=document.createElement('canvas');c.width=500;c.height=595;return c;},o=mk(),q=o.getContext('2d');for(let i=0;i<20;i++){const a=i*Math.PI/10,r=i%2?8.5:6;q.drawImage(RAW[f],r*Math.cos(a),r*Math.sin(a),500,595);}q.globalCompositeOperation='source-in';q.fillStyle='#d3202c';q.fillRect(0,0,500,595);q.globalCompositeOperation='destination-in';q.drawImage(RAW[p],0,0,500,595);q.globalCompositeOperation='destination-out';q.drawImage(RAW[f],0,0,500,595);
+  const o2=mk(),q2=o2.getContext('2d');q2.globalAlpha=.55;for(let i=0;i<8;i++){const a=i*Math.PI/4;q2.drawImage(o,5*Math.cos(a),5*Math.sin(a));}q2.globalAlpha=1;q2.drawImage(o,0,0);return RIM[f]=o2;}
+function inflamed(f,t){for(const[n,a]of[[f[0],1],[f[1],f[2]]])if(a>0){g.globalAlpha=a*(.82+.18*Math.sin(t*4));g.drawImage(rim(n),0,0,1000,1190);}g.globalAlpha=1;}
+/* a simple painted person, built from rounded limbs */
+const SK=[['#d2b8aa',7],['#fbf1e9',0]];
+function limbs(L){for(const[c,e]of SK){g.strokeStyle=c;g.lineCap=g.lineJoin='round';for(const[w,...p]of L){g.lineWidth=w+e;g.beginPath();p.forEach(q=>g.lineTo(...q));g.stroke();}}}
+const mixc=(a,b,k)=>`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*k)).join()})`;
+function brainAt(x,y,r,k){g.fillStyle=mixc([232,122,116],[158,168,190],k);g.strokeStyle=mixc([168,60,60],[104,114,140],k);g.lineWidth=3;g.beginPath();g.ellipse(x,y,r,r*.8,0,0,7);g.fill();g.stroke();g.lineWidth=2.4;for(const[a,b,c,d]of[[-.6,-.2,-.1,-.45],[-.5,.25,.05,.0],[.1,-.35,.6,-.1],[.1,.4,.62,.22]]){g.beginPath();g.moveTo(x+a*r,y+b*r);g.quadraticCurveTo(x+(a+c)/2*r,y+(b+d)/2*r-r*.22,x+c*r,y+d*r);g.stroke();}}
+function person(t,o){ // feet at 0,0, head near -880
+  limbs([[62,[-104,-672],[-138,-540],[-150,-392]],[62,[104,-672],[138,-540],[150,-392]],[92,[-46,-396],[-52,-220],[-50,-46]],[92,[46,-396],[52,-220],[50,-46]],[60,[-52,-26],[-74,-14]],[60,[52,-26],[74,-14]],[66,[0,-730],[0,-690]],[110,[-62,-650],[62,-650]],[150,[-34,-600],[34,-600]],[150,[-24,-500],[24,-500]],[140,[-34,-430],[34,-430]]]);
+  for(const[c,e]of SK){g.fillStyle=c;g.beginPath();g.ellipse(0,-806,66+e/2,78+e/2,0,0,7);g.fill();}g.fillStyle='#fbf1e9';g.fillRect(-30,-742,60,30);
+  if(o.sock){g.save();g.lineCap='round';g.globalAlpha=.9;for(const k of[-1,1]){g.strokeStyle='#5f6f86';g.lineWidth=88;g.beginPath();g.moveTo(k*51,-230);g.lineTo(k*50,-52);g.stroke();}g.restore();}
+  const V=(c,w,...p)=>{g.strokeStyle=c;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(...p[0]);for(let i=1;i<p.length-1;i++){const n=i===p.length-2?p[i+1]:[(p[i][0]+p[i+1][0])/2,(p[i][1]+p[i+1][1])/2];g.quadraticCurveTo(...p[i],...n);}if(p.length===2)g.lineTo(...p[1]);g.stroke();},pl=o.pool,B='#5b83c9',R='#d8453f';
+  g.save();g.globalAlpha=.92;for(const k of[-1,1]){V(B,9+30*pl,[k*4-8,-410],[k*34,-372],[k*46,-230],[k*42,-60]);V(R,7,[10,-412],[k*30+4,-385],[k*62,-240],[k*60,-70]);V(R,5,[10,-612],[k*66,-664],[k*116,-600],[k*140,-420]);}V(B,12+4*pl,[-12,-590],[-12,-400]);V(R,11,[10,-590],[10,-400]);V(B,7,[-14,-620],[-16,-760]);V(R,8-4*o.low,[12,-620],[14,-760]);g.restore();
+  brainAt(0,-822,46,o.low);const p=1-.05*SQ(t,o.hr,'p');g.drawImage(IM.x0,-66*p,-672-0*p,132*p,157*p);
+  for(let i=0;i<9;i++){const k=i%2?1:-1,u=((t*(.10+.34*pl)+i/9)%1);if(pl>.12){g.fillStyle='#fff';g.globalAlpha=.85;g.beginPath();g.arc(k*(32+12*u),-380+310*u,5,0,7);g.fill();g.globalAlpha=1;}}
+  if(o.low>.35){g.strokeStyle='#7c6a60';g.lineWidth=5;g.lineCap='round';for(let i=0;i<3;i++){const a=t*1.6+i*2.09;g.globalAlpha=(o.low-.35)*1.5;g.beginPath();g.arc(Math.cos(a)*108,-846+Math.sin(a)*34,13,a,a+4.4);g.stroke();}g.globalAlpha=1;}}
+const SC={
+ oh(s,t,e){if(paused&&!lastDt)e=s.oh==='vaso'||s.oh==='card'?5.5:99;const m=s.oh,lie=m==='lie';let p=lie?0:sm(.5,2.3,e);const a=lie?0:sm(1.5,4.6,e),neuro=s.ohc!=='v',rec=sm(3.4,5.4,e);
+  let pool,low,sy,di,hr;if(lie){pool=.04;low=0;sy=122;di=78;hr=68;}else if(m==='std'){pool=.42*a-.26*rec;low=.22*a*(1-rec);sy=122-14*a+10*rec;di=78-4*a+6*rec;hr=68+14*a;}
+  else if(m==='drop'){pool=a;low=.95*a;sy=122-34*a;di=78-20*a;hr=68+(neuro?6:38)*a;}else if(m==='vaso'||m==='card'){const f=sm(5.6,6.6,e),b=sm(m==='card'?3.6:2.8,5.4,e)*(1-sm(7.4,10,e));p*=1-f;pool=m==='card'?.2*b:.75*b;low=b;sy=122-(m==='card'?66:52)*b;di=78-34*b;hr=68-(m==='card'?44:24)*b;}else if(m==='pots'){pool=.62*a;low=.42*a;sy=122-5*a;di=78+2*a;hr=68+54*a;}
+  else{pool=.22*a;low=.10*a;sy=122-9*a;di=78-2*a;hr=68+12*a;}
+  g.save();g.globalAlpha=1-p;g.fillStyle='#e9ddd0';g.beginPath();g.roundRect(24,888,952,46,20);g.fill();g.fillStyle='#fffaf4';g.beginPath();g.roundRect(24,858,952,44,20);g.fill();g.fillStyle='#dfeaf5';g.beginPath();g.roundRect(34,800,170,66,26);g.fill();g.restore();
+  g.save();g.globalAlpha=p;g.fillStyle='rgba(80,50,40,.14)';g.beginPath();g.ellipse(330,1112,190,20,0,0,7);g.fill();g.restore();
+  g.save();g.translate(962+(330-962)*p,706+(1110-706)*p);g.rotate(-Math.PI/2*(1-p));g.scale(1.06,1.06);person(t,{pool,low,hr,sock:m==='help'});g.restore();
+  const bad=sy<=102;card(580,60,392,330);tx('Blood pressure',612,112,34,'#6d5a51');tx(`${Math.round(sy)}/${Math.round(di)}`,612,196,82,bad?'#b3121f':'#1c1a1a');tx('Heart rate',612,262,34,'#6d5a51');tx(`${Math.round(hr)}`,612,338,72,hr>99||hr<50?'#b3121f':'#1c1a1a');if(s.strip)mini(580,408,392,150,t,60/hr,0,'f');},
+ stress(s,t,e){if(paused&&!lastDt)e=99;const ph=s.sph,rx=s.meth==='rx',k=ph===0?0:ph===1?sm(.5,6,e):1,hr=70+(rx?34:80)*k,run=!rx&&ph===1;walkT+=lastDt*(run?1.2+3.6*k:0);
+  if(rx){g.fillStyle='#e9ddd0';g.beginPath();g.roundRect(40,498,650,30,14);g.fill();g.fillStyle='#fffaf4';g.beginPath();g.roundRect(40,470,650,34,16);g.fill();g.save();g.translate(664,392);g.rotate(-Math.PI/2);g.scale(.66,.66);person(t,{pool:.04,low:0,hr});g.restore();
+   g.strokeStyle='#8996a3';g.lineWidth=8;g.beginPath();g.moveTo(330,300);g.lineTo(330,70);g.stroke();g.fillStyle='rgba(176,214,242,.95)';g.strokeStyle='#4b5663';g.lineWidth=4;g.beginPath();g.roundRect(296,56,68,104,14);g.fill();g.stroke();g.strokeStyle='#7fa8d8';g.lineWidth=5;g.beginPath();g.moveTo(330,160);g.bezierCurveTo(330,250,420,220,410,300);g.stroke();if(ph)for(let i=0;i<3;i++){const u=(t*.7+i/3)%1;g.fillStyle='#2f62b0';g.beginPath();g.arc(330+80*u*u,170+125*u,6,0,7);g.fill();}}
+  else{const f=walkT,H=[330,330+4*Math.abs(Math.sin(f))],leg=q=>{const a=(run||ph!==0?.52:0)*Math.sin(q),b=run||ph!==0?.12+.62*Math.max(0,Math.sin(q+1.35)):.05,K=[H[0]+118*Math.sin(a),H[1]+118*Math.cos(a)];return[H,K,[K[0]+118*Math.sin(a-b),K[1]+118*Math.cos(a-b)]];},arm=q=>{const a=(run?.55:.08)*Math.sin(q),S=[340,H[1]-150],E=[S[0]+82*Math.sin(a),S[1]+82*Math.cos(a)];return[S,E,[E[0]+72*Math.sin(a+.9),E[1]+72*Math.cos(a+.9)]];};
+   g.fillStyle='#39424c';g.beginPath();g.roundRect(110,598,500,38,18);g.fill();g.fillStyle='#77818b';for(let i=0;i<9;i++){const x=120+((i*56-(f*58)%56)+56)%490;g.fillRect(x,603,26,6);}g.strokeStyle='#39424c';g.lineWidth=16;g.lineCap='round';g.beginPath();g.moveTo(586,600);g.lineTo(560,300);g.lineTo(500,292);g.stroke();g.fillStyle='#39424c';g.beginPath();g.roundRect(530,236,74,62,12);g.fill();
+   const L1=leg(f),L2=leg(f+Math.PI),foot=q=>[34,q,[q[0]+30,q[1]+6]];limbs([[34,...arm(f)],[50,...L2],foot(L2[2])]);limbs([[92,[332,H[1]-10],[340,H[1]-140]],[50,...L1],foot(L1[2]),[34,[342,H[1]-190],[346,H[1]-215]]]);for(const[c,z]of SK){g.fillStyle=c;g.beginPath();g.ellipse(352,H[1]-246,42+z/2,48+z/2,0,0,7);g.fill();}
+   g.fillStyle='#46525e';g.beginPath();g.roundRect(284,H[1]-46,98,84,26);g.fill();limbs([[34,...arm(f+Math.PI)]]);const pp=1-.06*SQ(t,hr,'w');g.drawImage(IM.x0,316,H[1]-160,62*pp,74*pp);
+   for(const[a,b]of[[322,-150],[372,-128],[330,-84]]){g.strokeStyle='#6d7b88';g.lineWidth=3;g.beginPath();g.moveTo(a,H[1]+b);g.quadraticCurveTo(450,H[1]+b+60,556,280);g.stroke();g.fillStyle='#2f62b0';g.beginPath();g.arc(a,H[1]+b,7,0,7);g.fill();}}
+  card(690,70,282,186);tx('Heart rate',720,120,34,'#6d5a51');tx(String(Math.round(hr)),720,214,88,'#1c1a1a');tx(rx?(ph?'Medicine given':'Resting'):ph===1?'Exercising':ph?'Peak':'Resting',720,300,32,'#6d5a51');
+  const ab=s.abn,sh=ph>0?Math.max(k,ph===2?1:0):0;
+  if(s.kind==='ett'){for(const[i,n]of[[0,'At rest'],[1,'With stress']]){const y=676+i*250;tx(n,40,y+30,36);if(i&&!ph){tx('Starts when you exercise',40,y+120,30,'#8a776c');continue;}mini(40,y+44,920,168,t,i?60/hr:.86,i&&ab?sh:0,'m'+i);}}
+  else for(const[i,n]of[[0,'At rest'],[1,'With stress']]){const x=250+i*500,y=905;tx(n,x,690,38,'#1c1a1a','center');if(i&&!ph){g.strokeStyle='#d2c0b2';g.lineWidth=4;g.setLineDash([10,14]);g.beginPath();g.arc(x,y,176,0,7);g.stroke();g.setLineDash([]);continue;}(s.kind==='echo'?sax:perf)(x,y,188,t,i?hr:70,i&&ab?sh:0);}
+  if(ph===2){const m=!ab?(ex?'No inducible ischemia':'The heart gets enough blood'):s.kind==='ett'?(ex?'ST depression with stress':'The tracing changes with exercise'):s.kind==='echo'?(ex?'Anterior wall hypokinesis with stress':'One wall squeezes less with stress'):(ex?'Reversible anterior defect':'Less blood reaches one area with stress');tx(m,500,1164,38,ab?'#b3121f':'#1f6b3a','center');}}};
+let walkT=0;const BT={};
+function bts(k,t,iv){let a=BT[k];if(!a||a[a.length-1]<t-6||a[0]>t)a=BT[k]=[t-5];if(a.length<2)while(a[a.length-1]<t-iv)a.push(a[a.length-1]+iv);while(a[a.length-1]<t+.2)a.push(a[a.length-1]+iv);while(a.length>3&&a[1]<t-6)a.shift();return a;}
+const since=(k,t,iv)=>{const a=bts(k,t,iv);let i=a.length-1;while(i>0&&a[i]>t)i--;return t-a[i];};
+function mini(x,y,w,h,t,iv,st,key='a'){const B=bts(key,t,iv);const G=(d,q)=>Math.exp(-d*d/(2*q*q));g.save();g.beginPath();g.roundRect(x,y,w,h,14);g.fillStyle='rgba(255,250,244,.96)';g.fill();g.strokeStyle='#d9b9b0';g.lineWidth=2;g.stroke();g.clip();g.strokeStyle='rgba(200,90,80,.16)';g.lineWidth=1;g.beginPath();for(let a=x;a<x+w;a+=26){g.moveTo(a,y);g.lineTo(a,y+h);}for(let b=y;b<y+h;b+=26){g.moveTo(x,b);g.lineTo(x+w,b);}g.stroke();
+  g.strokeStyle='#2a1c1a';g.lineWidth=5;g.lineJoin='round';g.beginPath();for(let i=0;i<=w/2;i++){const q=t-4*(1-i*2/w);let v=0;for(const b of B){const d=q-b;if(d<-.25||d>.7)continue;v+=.14*G(d+.15,.022)-.08*G(d+.028,.01)+G(d,.013)-.25*G(d-.032,.012)+.24*G(d-Math.min(.27,iv*.55),.04)*(1-.8*st)-.30*st*(sm(.035,.06,d)-sm(.15,.24,d));}g.lineTo(x+i*2,y+h*.66-v*h*.52);}g.stroke();g.restore();}
+const SQ=(t,hr,k='q')=>{const f=since(k,t,60/hr)/(60/hr);return f<.38?Math.sin(Math.PI*f/.38):0;},DEF=a=>{const d=Math.abs(Math.atan2(Math.sin(a+Math.PI/2+.15),Math.cos(a+Math.PI/2+.15)));return 1-sm(.55,.95,d);};
+function sax(x,y,R,t,hr,ab){const c=SQ(t,hr,'s'+(x>500));g.save();g.beginPath();g.arc(x,y,R,0,7);g.fillStyle='#0a0b0e';g.fill();g.clip();const ri=a=>R*(.50-.24*c*(1-.92*ab*DEF(a))),ro=a=>R*(.80-.05*c);g.beginPath();for(let i=0;i<=72;i++){const a=i/36*Math.PI;g.lineTo(x+ro(a)*Math.cos(a),y+ro(a)*Math.sin(a));}for(let i=72;i>=0;i--){const a=i/36*Math.PI;g.lineTo(x+ri(a)*Math.cos(a),y+ri(a)*Math.sin(a));}g.closePath();g.fillStyle='#8d949c';g.fill('evenodd');
+  for(let i=0;i<260;i++){const a=i*2.399,u=(i*.618)%1,r=ri(a)+(ro(a)-ri(a))*u;g.fillStyle=i%2?'rgba(235,240,245,.5)':'rgba(40,44,50,.45)';g.beginPath();g.arc(x+r*Math.cos(a),y+r*Math.sin(a),3.2,0,7);g.fill();}g.strokeStyle='#eef2f5';g.lineWidth=3.5;g.beginPath();for(let i=0;i<=72;i++){const a=i/36*Math.PI;g.lineTo(x+ri(a)*Math.cos(a),y+ri(a)*Math.sin(a));}g.stroke();for(const a of[.9,2.4]){g.fillStyle='#8d949c';g.beginPath();g.arc(x+ri(a)*.72*Math.cos(a),y+ri(a)*.72*Math.sin(a),R*.075,0,7);g.fill();}
+  if(ab>.6){g.strokeStyle='#ffd23f';g.lineWidth=7;g.beginPath();g.arc(x,y,R*.90,-Math.PI/2-.85,-Math.PI/2+.55);g.stroke();}g.restore();}
+function perf(x,y,R,t,hr,ab){const c=SQ(t,hr,'s'+(x>500));g.save();g.beginPath();g.arc(x,y,R,0,7);g.fillStyle='#0a0b0e';g.fill();g.clip();const C=[[36,18,70],[150,30,110],[232,86,40],[255,190,50],[255,246,190]],N=90;for(let i=0;i<N;i++){const a=i/N*2*Math.PI,v=(.93-.05*Math.sin(a*3+1))*(1-.78*ab*DEF(a));for(let j=0;j<4;j++){const e=v*[.62,1,.96,.55][j]*3.99,q=Math.min(3,e|0);g.strokeStyle=mixc(C[q],C[q+1],e-q);g.lineWidth=R*.095;g.beginPath();g.arc(x,y,R*(.40-.08*c+.085*j),a-.01,a+2*Math.PI/N+.02);g.stroke();}}
+  if(ab>.6){g.strokeStyle='#fff';g.lineWidth=5;g.setLineDash([12,9]);g.beginPath();g.arc(x,y,R*.88,-Math.PI/2-.85,-Math.PI/2+.55);g.stroke();}g.restore();}
+/* ---- high blood pressure, clots and leg arteries ---- */
+const clotB=(x,y,r,an=0)=>{g.save();g.translate(x,y);g.rotate(an);for(const[a,b,k]of[[0,0,1],[.8,-.3,.72],[-.8,.25,.76],[1.5,.1,.5]]){g.fillStyle='#fffaf2';g.beginPath();g.arc(a*r,b*r,k*r+3,0,7);g.fill();}for(const[a,b,k]of[[0,0,1],[.8,-.3,.72],[-.8,.25,.76],[1.5,.1,.5]]){g.fillStyle='#7d0f1c';g.beginPath();g.arc(a*r,b*r,k*r,0,7);g.fill();}g.fillStyle='rgba(255,170,160,.45)';g.beginPath();g.arc(-r*.2,-r*.3,r*.3,0,7);g.fill();g.restore();};
+function wallView(cx,cy,R,t,tau,sy){const hi=Math.max(0,Math.min(1,(sy-120)/40)),pu=tau<.42?Math.sin(Math.PI*tau/.42):0,ri=R*(.56-.13*hi)*(1+.05*pu),ro=R*.80;g.fillStyle='#f2e3d2';g.fillRect(cx-R,cy-R,2*R,2*R);
+  for(const[k,c]of[[1,'#c96a58'],[.93,'#e79a84'],[.86-.02*hi,'#d47662']]){g.fillStyle=c;g.beginPath();g.arc(cx,cy,ri+(ro-ri)*((k-.5)*2),0,7);g.fill();}g.fillStyle='#f7d3c4';g.beginPath();g.arc(cx,cy,ri+R*.035,0,7);g.fill();g.fillStyle='#b3202a';g.beginPath();g.arc(cx,cy,ri,0,7);g.fill();
+  for(let i=0;i<22;i++){const a=i*2.4+t*.25,r=ri*.86*Math.sqrt((i+.5)/22);g.fillStyle='#d9515a';g.beginPath();g.ellipse(cx+r*Math.cos(a),cy+r*Math.sin(a),R*.045,R*.033,a,0,7);g.fill();}
+  const L=R*(.16+.22*hi)*(.75+.35*pu);for(let i=0;i<8;i++){const a=i*Math.PI/4;g.save();g.translate(cx+(ri-L*.75)*Math.cos(a),cy+(ri-L*.75)*Math.sin(a));g.rotate(a);for(const[w,c]of[[R*.075,'#fffaf2'],[R*.04,hi>.4?'#8e1420':'#14346b']]){g.lineWidth=w;g.lineCap='round';g.lineJoin='round';g.strokeStyle=c;g.beginPath();g.moveTo(0,0);g.lineTo(L,0);g.moveTo(L-R*.06,-R*.055);g.lineTo(L,0);g.lineTo(L-R*.06,R*.055);g.stroke();}g.restore();}}
+function bpCard(v){const bad=v[0]>=130;card(652,40,322,176);tx('Blood pressure',680,86,31,'#6d5a51');tx(v[0]+'/'+v[1],680,166,74,bad?'#b3121f':'#1c1a1a');}
+const LUNG_=k=>{const x=510+k*128;g.beginPath();g.moveTo(x-k*40,352);g.bezierCurveTo(x+k*70,350,x+k*98,500,x+k*88,606);g.quadraticCurveTo(x+k*84,648,x+k*58,634);g.bezierCurveTo(x+k*30,618,x-k*40,612,x-k*56,560);g.bezierCurveTo(x-k*46,500,x-k*70,400,x-k*40,352);g.closePath();};
+const PAR=pth([...hb([[-.05,.7],[.06,1.2]]),[528,424],[566,430],[604,446],[640,482],[668,540]]),PAR2=pth([[528,424],[478,428],[430,440],[392,478],[366,540]]),PAR3=pth([[604,446],[628,424],[650,410]]),PAR4=pth([[430,440],[404,418],[384,406]]);
+const VTEP=pth([[404,1060],...[[412,1006],[424,944],[449,875],[477.5,812],[472.5,750],[457.5,681],[449,622],[445,560]],...hb([[-.80,.35],[-.30,-.30],[-.05,.7],[.06,1.2]]),[528,424],[566,430],[604,446]]);
+Object.assign(SC,{
+ vte(s,t,e){if(paused&&!lastDt)e=99;const m=s.vte,z=m==='pe'||m==='tx'?sm(.3,1.8,e):0,S=1+.75*z,ox=510*(1-S)*1,oy=470*(1-S)+90*z,cyc=m==='go'?(paused&&!lastDt?3.4:e%6.5):0,u=sm(.6,5.2,cyc);
+  g.save();g.setTransform(S,0,0,S,ox,oy);g.drawImage(IM.body,0,0,1000,1190);
+  for(const k of[-1,1]){LUNG_(k);g.fillStyle='rgba(240,176,164,.85)';g.fill();g.strokeStyle='#c98274';g.lineWidth=3;g.stroke();}
+  if(m==='pe'||m==='tx'){const a=(m==='pe'?1:1-sm(3,7,e))*z;if(a>0){g.save();LUNG_(1);g.clip();const w=g.createRadialGradient(690,560,10,690,560,150);w.addColorStop(0,`rgba(92,70,120,${.72*a})`);w.addColorStop(1,'rgba(92,70,120,0)');g.fillStyle=w;g.fillRect(560,340,260,320);g.restore();}}
+  g.globalAlpha=.24;g.drawImage(IM.ba,0,0);g.globalAlpha=1;g.drawImage(IM.bv,0,0);for(const[c,w]of[[PAR,11],[PAR2,11],[PAR3,7],[PAR4,7]])pipe(c,c.L,w,1,'#5b83c9','#b7cdf0');
+  const p=1-.02*SQ(t,m==='pe'?112:72,'v');g.drawImage(IM.x0,380.6+125*(1-p),363.75+149*(1-p),250*p,297.5*p);
+  g.save();g.globalAlpha=.75;for(const[c,w]of[[PAR,9]]){lin(c,60,c.L);g.lineWidth=w;g.strokeStyle='#5b83c9';g.stroke();}g.restore();
+  if(m==='dvt'){const q=sm(.4,4,e);g.save();g.lineCap='round';g.lineWidth=60;g.strokeStyle=`rgba(200,60,60,${.16*q})`;g.beginPath();g.moveTo(400,1130);g.lineTo(412,1010);g.stroke();g.restore();for(let i=0;i<3;i++)clotB(406+3*i,1100-34*i,15*q*(1-.12*i),1.4);}
+  if(m==='go'){for(let i=0;i<2;i++)clotB(406+3*i,1100-34*i,15,1.4);clotB(...VTEP.at(VTEP.L*u),13,cv2t(VTEP,VTEP.L*u));}
+  if(m==='pe'||m==='tx'){const k=m==='tx'?1-.92*sm(2.4,7,e):1;if(k>.1)clotB(606,447,15*k,.5);if(m==='tx')beads(PAR,t,'#fff',90,26,3);}
+  g.restore();},
+ organs(s,t,e){g.save();g.fillStyle='rgba(80,50,40,.14)';g.beginPath();g.ellipse(330,1128,190,20,0,0,7);g.fill();g.translate(330,1122);g.scale(1.08,1.08);person(t,{pool:.04,low:0,hr:72});for(const k of[-1,1]){g.fillStyle='#b5483f';g.strokeStyle='#7e2a26';g.lineWidth=3;g.beginPath();g.ellipse(k*42,-498,17,29,k*.25,0,7);g.fill();g.stroke();}g.restore();
+  bpCard(s.bp||[152,96]);const q=.75+.25*Math.sin(t*3);for(const[n,x,y,ty,r]of[['Brain',330,234,300,64],['Eyes',352,262,400,0],['Heart',338,472,500,78],['Kidneys',376,584,610,30],['Leg arteries',396,850,850,30]]){g.lineWidth=9;g.strokeStyle='#fffaf2';const d=()=>{if(r){g.beginPath();g.arc(n==='Kidneys'?330+45:x,y,r,0,7);g.stroke();}g.beginPath();g.moveTo(x+(r||6),y);g.lineTo(600,ty-10);g.stroke();};d();g.lineWidth=4;g.strokeStyle=`rgba(179,18,31,${q})`;d();tx(n,616,ty,40);}},
+ pad(s,t,e){const m=s.pad,p={n:0,pl:.72,walk:.72,tx:.62,st:0}[m],mv=m==='walk'||m==='tx',isc=m==='walk'?(paused&&!lastDt?1:sm(1.5,5,e)):m==='tx'?.25:m==='pl'?.12:0,b=mv?Math.sin(t*4.4):0;
+  g.fillStyle='rgba(80,50,40,.14)';g.beginPath();g.ellipse(300,1128,190,20,0,0,7);g.fill();g.save();g.translate(300,1122-Math.abs(b)*8);g.rotate(b*.018);g.scale(1.08,1.08);person(t,{pool:.04,low:0,hr:mv?96:70});
+  if(isc>0){const w=g.createRadialGradient(52,-150,6,52,-150,95);w.addColorStop(0,`rgba(210,40,40,${.62*isc*(.8+.2*Math.sin(t*5))})`);w.addColorStop(1,'rgba(210,40,40,0)');g.fillStyle=w;g.fillRect(-50,-260,210,220);}
+  if(m!=='n'){if(m==='st')mesh(55,-300,1.42,34,9,'#46525e',1,3);else{g.fillStyle='#f3dc86';g.strokeStyle='#8a6a14';g.lineWidth=2;for(const k of[-1,1]){g.beginPath();g.ellipse(55+k*6,-300,5,20,-.12,0,7);g.fill();g.stroke();}}}g.restore();
+  if(ex){const v={n:'1.10',pl:'0.78',walk:'0.52',tx:'0.80',st:'0.98'}[m];card(652,40,322,176);tx(m==='walk'?'ABI after walking':'ABI',680,86,31,'#6d5a51');tx(v,680,166,74,+v<.91?'#b3121f':'#1c1a1a');}
+  lens(300+55*1.08,1122-300*1.08,true,(x,y,R)=>artery(x,y,R,p,0,m==='st',(m==='n'||m==='st'?1:.5)*(.55+.9*SQ(t,mv?96:70,'l')),lastDt));}});
 function multi(s,t,tau,ta,dt){
-  const m=MU[s.proc],goal=s.j1;if(J<2)runT=null;
+  const m=MU[s.proc],goal=s.j1;if(m.fix)CAM=1;if(J<2)runT=null;
+  if(s.proc==='icd'){if(J<3.06){vf0=null;shockT=null;}else{if(vf0==null)vf0=paused&&!dt?t-9:t;if(J>4.14&&shockT==null){shockT=paused&&!dt?t-3:t;beats=beats.filter(b=>b<=t);beats.push(t+1.1);}}}
   if(paused&&!dt){J=goal;CAM=camM(s.proc,J,goal);if(J>=2.02&&runT==null)runT=-1e9;}
   else{const want=camM(s.proc,J,goal);CAM+=Math.sign(want-CAM)*Math.min(Math.abs(want-CAM),dt/1.4);
     if(J<goal){const k=Math.min(m.r.length-1,Math.floor(J+1e-6));if(CAM===m.cam[k])J=Math.min(goal,J+dt/m.r[k]);}else J=goal;if(goal-J<1e-5)J=goal;
     if(J>2.02&&runT==null)runT=t;
     if(s.loop&&J>=goal){held+=dt;if(held>2.8){held=0;J=s.j0;CAM=camM(s.proc,J,goal);}}}
   if((s.pace||0)!==cap0){cap0=s.pace||0;if(s.hb!=null)VP=VP.filter(b=>b.t<=t);if(!VP.length)VP=[{t:t-.6}];if(s.pace)VP.push({t:t+.4,pc:1});}
-  const cl='m'+(CAM<.6?0:1)+Math.floor(J+1e-6)+(J>=2.3)+(J>2.05);if(cl!==camLab){camLab=cl;labelsDraw();}
+  const cl='m'+(CAM<.6?0:1)+Math.floor(J+1e-6)+(J>=2.3)+(J>2.05)+(J>=4.02)+(s.cv||'');if(cl!==camLab){camLab=cl;labelsDraw();}
   const z=sm(0,1,CAM),S=4**z,FX=507.5,FY=485,pump=tau<.42?Math.sin(Math.PI*tau/.42):0;
   if(CAM<1){g.save();const A=1-sm(.45,.95,CAM),ar=s.proc==='iabp'||s.proc==='imp',bo=s.proc==='ecmo';g.setTransform(S,0,0,S,FX*(1-S),FY*(1-S));g.globalAlpha=A;g.drawImage(IM.body,0,0,1000,1190);g.globalAlpha=A*(ar?.28:1);g.drawImage(IM.bv,0,0);g.globalAlpha=A*(ar||bo?1:.28);g.drawImage(IM.ba,0,0);g.globalAlpha=A;const k=1-.02*pump;g.drawImage(IM.x0,380.6+125*(1-k),363.75+149*(1-k),250*k,297.5*k);m.body(s,t,A);g.restore();}
-  if(CAM>.3){const k=S/4,b=m.k==='e'?(s.ec==='vv'||s.ec==='vp'?'n':'h'):m.k,K={n:KN,h:KH,v:KV}[b],lp=s.hb!=null?[...AP_].reverse().find(q=>q.t<=t):null,tp=lp?t-lp.t:9;
-    const f=lp?(tp<.24&&tau>.54?pick(KKN,tp):pick(K,tau)):b!=='h'&&ta<.24&&tau+ta>.71?pick({n:KKN,v:KKV}[b],.24-ta):pick(K,tau);
-    g=bg;g.globalAlpha=1;g.clearRect(0,0,1000,1190);mix(f);if(s.ec==='ep'&&s.proc==='ecmo'&&J>4){g.globalAlpha=sm(4,4.35,J);const v=ta<.24&&tau+ta>.71?pick(KKV,.24-ta):pick(KV,tau);buf2.clearRect(0,0,1000,1190);const g1=g,A1=g.globalAlpha;g=buf2;g.globalAlpha=1;mix(v);g=g1;g.globalAlpha=1-A1;const c2=buf3;c2.clearRect(0,0,1000,1190);c2.drawImage(buf,0,0);g.globalAlpha=1;g.clearRect(0,0,1000,1190);g.globalAlpha=1;g.drawImage(c2.canvas,0,0);g.globalAlpha=A1;g.drawImage(buf2.canvas,0,0);if(A1>=1){g.clearRect(0,0,1000,1190);g.drawImage(buf2.canvas,0,0);}g.globalAlpha=1;}
+  if(CAM>.3){const k=S/4,b=m.k==='e'?(s.ec==='vv'||s.ec==='vp'?'n':'h'):m.k,K={n:KN,h:KH,v:KV,x:KX,g:KG}[b],lp=s.hb!=null?[...AP_].reverse().find(q=>q.t<=t):null,tp=lp?t-lp.t:9;
+    const f=lp?(tp<.24&&tau>.54?pick(KKN,tp):pick(K,tau)):'nv'.includes(b)&&ta<.24&&tau+ta>.71?pick({n:KKN,v:KKV}[b],.24-ta):pick(K,tau);
+    g=bg;g.globalAlpha=1;g.clearRect(0,0,1000,1190);if(s.proc==='icd'&&vf0!=null&&shockT==null){const q=(t*9)%4,i=[0,1,2,1][q|0],j=[1,2,1,0][q|0];mix(['n'+(5+i),'n'+(5+j),q%1]);}else mix(f);if(s.ec==='ep'&&s.proc==='ecmo'&&J>4){g.globalAlpha=sm(4,4.35,J);const v=ta<.24&&tau+ta>.71?pick(KKV,.24-ta):pick(KV,tau);buf2.clearRect(0,0,1000,1190);const g1=g,A1=g.globalAlpha;g=buf2;g.globalAlpha=1;mix(v);g=g1;g.globalAlpha=1-A1;const c2=buf3;c2.clearRect(0,0,1000,1190);c2.drawImage(buf,0,0);g.globalAlpha=1;g.clearRect(0,0,1000,1190);g.globalAlpha=1;g.drawImage(c2.canvas,0,0);g.globalAlpha=A1;g.drawImage(buf2.canvas,0,0);if(A1>=1){g.clearRect(0,0,1000,1190);g.drawImage(buf2.canvas,0,0);}g.globalAlpha=1;}
     if(lp){TOP.forEach(q=>trail(q,tp/.26));glow(X(-1),Y(-1,1.22),26+16*Math.max(0,1-Math.abs(tp-.04)*9),.9);}
     g=g0;g.save();g.globalAlpha=sm(.35,.8,CAM);g.setTransform(k,0,0,k,FX*(1-S)+380.6*S,FY*(1-S)+363.75*S);g.drawImage(buf,0,0);m.heart(s,t,tau,ta);
     if(s.pace){const u=tau+.10;if(u<.42){PACE.forEach(q=>trail(q,u/.28,10));glow(X(.14),Y(.14,-.97),44,1-u/.42);}if(s.pace===2&&tp<.3)glow(...RAl.at(RAl.L),40,1-tp/.3);}
@@ -990,7 +1199,8 @@ function pstrip(s,t,acc){
 let lastDt=0;
 function draw(){
   g.clearRect(0,0,1000,1190);if(!ready(tale))return;
-  const s=scene(),t=T,e=T-T0,dt=lastDt,base=s.base||'n',fast=s.ex;
+  const s0=scene();if(s0.sc){SC[s0.sc](s0,T,T-T0,lastDt);return;}
+  const s=s0,t=T,e=T-T0,dt=lastDt,base=s.base||'n',fast=s.ex;
   if(s.hb!=null)rhythm(s,t);
   else{if(!beats.length)beats=[s.flut?Math.floor((t-.1)/.3)*.3:t-.6];
   while(beats[beats.length-1]<t+1.6)beats.push(beats[beats.length-1]+(s.flut?.3*s.flut:s.af?.56+Math.random()*.62:s.proc==='tavr'&&J>2.5&&J<3.9?.44:fast?.72:1.15));
@@ -1023,6 +1233,7 @@ function draw(){
   if(s.dev)patch('d1',paused?1:e/1.2,725,320,165,160);
   if(s.ao)sheet(s.ao,f);
   if(s.pe){const a=s.drain&&!paused?1-sm(2,6.5,(e%10)):1;if(a>0){g.globalAlpha=a;const P=f.map(q=>typeof q==='string'?q.replace('n','p'):q);g.drawImage(IM[P[0]],0,0);if(P[0]!==P[1]&&P[2]>0){g.globalAlpha=a*P[2];g.drawImage(IM[P[1]],0,0);}g.globalAlpha=1;}if(s.drain)drain(t,a,e%10);}
+  if(s.infl)inflamed(f,t);
   if(s.flut)flutter(t);
   if(s.line)scarLine(t);
   /* coronary supply */
@@ -1033,6 +1244,7 @@ function draw(){
     if(res>0&&s.lens){const pulse=.85+.15*Math.sin(t*3);g.save();g.globalCompositeOperation='multiply';g.globalAlpha=Math.min(1,res*.75*pulse);g.drawImage(wash(art+(s.bk?3:0),'#a78bc4'),0,0,1000,1190);if(cl===2){g.globalAlpha=hurtMI*.9;g.drawImage(wash(art+(s.bk?3:0),'#5b3a63'),0,0,1000,1190);}g.restore();}
     if(s.lens)lens(...((s.bk&&SPB[art])||SPOT[art]),s.bk?2:art===3,(x,y,R)=>artery(x,y,R,p,cl,s.stent,(cl===2?0:cl===1?.35:1-.55*Math.max(0,p-.5)*2)*(s.ex?1.5:1)*(.55+.9*(tau>.35?1:.2)),dt));
   }
+  if(s.bp)bpCard(s.bp);if(s.lens==='w')lens(X(-.24),Y(-.24,1.2),false,(x,y,R)=>wallView(x,y,R,t,tau,s.bp[0]));
   if(s.lens==='e')lens(X(.09),Y(.09,.58),false,(x,y,R)=>face(x,y,R,s.av==='t'?4:s.av||0,open));
   if(s.flow){const inn=tau>.45||tau<.02?1:.12,out=(tau<.42?1:.12)*(s.ef?s.ef/60:1);FLN.forEach(([cv2,col,o],j)=>{const sp=o?out*620:inn*330*(s.ef?s.ef/60:1),gap=cv2.L/(o?3:2);pos[j]=(pos[j]+dt*sp)%gap;for(let d=pos[j];d<cv2.L;d+=gap){const y=cv2.at(d)[1];if(j===3&&d<cv2.L*.6&&y<650&&y>330)continue;arrow(cv2,d,col);}});}
   if(s.spark){const u=t-beats[i-1],v=.42-ta,q0=v>0?v:u+.42;TOP.forEach(q=>trail(q,q0/.26));LOW.forEach((q,j)=>trail(q,(q0-.40-j*.09)/.24,10));glow(X(-1),Y(-1,1.22),26+16*Math.max(0,1-Math.abs(q0-.04)*9),.9);}
