@@ -98,6 +98,9 @@ main#main{height:100vh;height:100dvh;display:flex;flex-direction:column;gap:8px;
 header{display:flex;flex-wrap:nowrap;gap:8px;padding:0 12px}
 nav{display:none}
 #pick{display:flex;align-items:center;justify-content:space-between;gap:6px;flex:1;min-width:0;font-weight:700;font-size:17px;height:44px;border-radius:999px;padding:0 12px 0 16px}
+#world canvas{top:-12.605%;bottom:auto;height:125.21%}
+#main .plate{overflow:visible;grid-area:1/1}
+.box{overflow:hidden}
 #pick.long{font-size:15px;padding:0 9px 0 12px;gap:3px}
 @media(max-width:385px){.tg button{font-size:13.5px!important;padding-left:3px!important;padding-right:3px!important}}
 #pkn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -173,7 +176,7 @@ main#main{padding-top:calc(env(safe-area-inset-top,0px) + 32px);padding-bottom:m
 </style></head><body>
 <main id="main">
 <header><nav id="tabs" aria-label="Condition"></nav><div class="seg" id="mode" role="group" aria-label="View"><button type="button" data-v="0">Patient<i> mode</i></button><button type="button" data-v="1">Physician<i> mode</i></button></div><button id="pick" type="button" aria-haspopup="dialog"><span id="pkn"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button></header>
-<div class="box"><div class="plate" id="plate"><div id="world"><canvas id="c" width="1000" height="1190" role="img" aria-label="Painted heart, beating"></canvas><div id="labs"></div><canvas id="ink" width="1000" height="1190"></canvas></div><p id="wait" role="status" hidden></p></div></div>
+<div class="box"><div class="plate" id="plate"><div id="world"><canvas id="c" width="1000" height="1490" role="img" aria-label="Painted heart, beating"></canvas><div id="labs"></div><canvas id="ink" width="1000" height="1490"></canvas></div><p id="wait" role="status" hidden></p></div></div>
 <div id="player" role="group" aria-label="Procedure player" hidden><button id="prev" type="button" aria-label="Previous step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="play" type="button"></button><button id="fwd" type="button" aria-label="Next step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button><div class="cht"><b id="chn" aria-live="polite"></b><div id="bars" aria-hidden="true"></div><span id="chc"></span></div></div>
 <section class="say" id="story"><div aria-live="polite"><h1 id="h"></h1><p id="p"></p></div><div class="efb" id="ef" hidden></div><button id="see" type="button" hidden>See how it’s done</button>
 <div class="go"><button id="back" type="button">Back</button><button id="next" type="button">Next</button><span class="count" id="n"></span><span class="sm"><button id="lb" type="button">Hide labels</button><button id="pp" type="button">Pause</button></span></div></section>
@@ -426,7 +429,7 @@ const PANEL={
  endo:[['seg','valve','Valve',[['w','Mitral'],['q','Aortic']]],['row',[['veg','Vegetation'],['leak','Regurgitation']]],['act','emb','Embolize to brain']],
  failure:[['seg','ef','Ejection fraction',[['60','60%'],['40','40%'],['25','25%']]],['row',[['flow','Blood flow']]]]};
 const X=(x,z=0)=>(x*.987227-z*.159318+1.95)*250,Y=(x,y,z=0)=>(2.78+x*.019072-y*.992809+z*.118183)*250;
-const c=$('c');let g=c.getContext('2d');const g0=g,ink=$('ink'),ig=ink.getContext('2d');
+const c=$('c');let g=c.getContext('2d');let M=0;const g0=g,ink=$('ink'),ig=ink.getContext('2d');
 let AP_=[],VP=[],pk=0;
 let J=0,CAM=0,XR=0,DY=0,held=0,st0='',camLab=0;
 let tale='healthy',st=0,ex=0,labels=true,big=false,slow=false,pen=false,paused=matchMedia('(prefers-reduced-motion:reduce)').matches,T=0,T0=0,beats=[],embAt=null,hurtMI=0;
@@ -483,7 +486,7 @@ const drop=(f,i)=>`<svg viewBox="0 0 28 36" aria-hidden="true"><defs><linearGrad
 const efHTML=v=>`<b>${v}%</b><div>${Array.from({length:10},(_,i)=>drop(Math.max(0,Math.min(1,v/10-i)),i)).join('')}</div><small>pumped out with each beat (ejection fraction)</small>`;
 const press=(b,on)=>b.setAttribute('aria-pressed',!!on);
 const vis=([t,x,y])=>{const s=scene();if(!s.lens)return true;if(big)return false;return Math.hypot(X(x)-(s.bk||s.art===3?752:248),Y(x,y)-942)>285+(t.length>20?70:0);};
-function labelsDraw(){const s=scene();$('labs').innerHTML=labels?s.l.filter(vis).map(([t0,x,y])=>{const t=ex?MDL[t0]||t0:t0;return`<span class="lab" style="left:${Math.max(1.5+t.length*.92,Math.min(98.5-t.length*.92,X(x)/10))}%;top:${Y(x,y)/11.9}%">${t}</span>`;}).join(''):'';}
+function labelsDraw(){const s=scene();$('labs').innerHTML=labels?s.l.filter(vis).map(([t0,x,y])=>{const t=ex?MDL[t0]||t0:t0;return`<span class="lab" style="left:${Math.max(1.5+t.length*.92,Math.min(98.5-t.length*.92,(X(x)*liftK()+500*(1-liftK()))/10))}%;top:${(Y(x,y)*liftK()+liftO())/11.9}%">${t}</span>`;}).join(''):'';}
 function show(keep){
   if(!keep&&ex&&!isT())Object.assign(U,CC[tale][0][1]);
   if(!keep){J=ex?(scene().j1>1&&st0===tale?J:0):TALES[tale][1][st].j0||0;held=0;CAM=J>1?1:0;st0=tale;}
@@ -560,7 +563,7 @@ $('play').onclick=()=>{if(!isT()){if(auto&&!paused)auto=0;else{const p=paused;au
 addEventListener('pointerdown',()=>{touching=true;},true);for(const n of['pointerup','pointercancel'])addEventListener(n,()=>setTimeout(()=>{touching=false;},120),true);
 const go=k=>{tale=k;reset();mark();show();};
 $('see').onclick=()=>go($('see').dataset.to);
-const wipe=()=>ig.clearRect(0,0,1000,1190);
+const wipe=()=>ig.clearRect(0,0,1000,1490);
 $('panel').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;let refocus=null;
   if(d.see){go(d.see);return;}
   if(d.g){grp=+d.g;panel();$('panel').querySelector(`[data-g="${d.g}"]`).focus({preventScroll:true});return;}
@@ -579,7 +582,7 @@ $('panel').oninput=e=>{const k=e.target.dataset.k;if(!k)return;U[k]=+e.target.va
 
 /* zoom, pan and pen */
 let Z=1,px=0,py=0;const plate=$('plate');
-function place(){const w=plate.clientWidth,h=plate.clientHeight;px=Math.min(0,Math.max(w*(1-Z),px));py=Math.min(0,Math.max(h*(1-Z),py));$('world').style.transform=`translate(${px}px,${py}px) scale(${Z})`;plate.classList.toggle('pan',Z>1);}
+function place(){const w=plate.clientWidth,h=plate.clientHeight,e=Math.max(0,(plate.parentNode.clientHeight-h)/2),m=Math.min(140,e/Math.max(1,h)*1190);if(Math.abs(m-M)>1){M=m;if(ready(tale)){liftT=null;draw();labelsDraw();}}px=Math.min(0,Math.max(w*(1-Z),px));py=Math.min(e*(Z-1),Math.max((h+e)*(1-Z),py));$('world').style.transform=`translate(${px}px,${py}px) scale(${Z})`;plate.classList.toggle('pan',Z>1);}
 const FOC={htn:[.5,.5],sync:[.4,.4],vte:[.5,.45],pad:[.35,.7],cabg:[.5,.6],icd:[.45,.5],crt:[.6,.5],stress:[.5,.5],peri:[.5,.6],oh:[.4,.4],tvp:[.45,.5],ppm:[.45,.5],iabp:[.65,.5],imp:[.55,.45],ecmo:[.5,.6],dccv:[.6,.4],flutter:[.3,.42],aorta:[.4,.3],fluid:[.5,.6],pci:[.5,.6],tavrp:[.45,.45],laao:[.72,.36],teer:[.68,.5],pvi:[.35,.42],cath:[.5,.5],rhc:[.45,.5],healthy:[.5,.5],afib:[.74,.34],coronary:[.5,.6],block:[.35,.6],mitral:[.68,.52],hcm:[.55,.6],aortic:[.48,.45],endo:[.62,.45],failure:[.65,.65]};
 function zoom(k){const w=plate.clientWidth,h=plate.clientHeight,first=Z===1,o=Z;Z=Math.max(1,Math.min(4,Z*k));if(Z<1.05)Z=1;const[a,b]=first?[FOC[tale][0]*w,FOC[tale][1]*h]:[(w/2-px)/o,(h/2-py)/o];px=w/2-a*Z;py=h/2-b*Z;place();}
 let drag=null,pinch=null;const fingers=new Map();
@@ -590,7 +593,7 @@ plate.onpointermove=e=>{if(!fingers.has(e.pointerId))return;fingers.set(e.pointe
   if(pinch&&fingers.size===2){const q=at2();Z=Math.max(1,Math.min(4,pinch.Z*q.d/pinch.d));px=q.x-pinch.wx*Z;py=q.y-pinch.wy*Z;place();}
   else if(drag){px=e.clientX-drag[0];py=e.clientY-drag[1];place();}};
 plate.onpointerup=plate.onpointercancel=e=>{fingers.delete(e.pointerId);pinch=null;drag=null;if(Z<1.05){Z=1;place();}};
-let pt=null;const ip=e=>{const r=ink.getBoundingClientRect();return[(e.clientX-r.left)/r.width*1000,(e.clientY-r.top)/r.height*1190];};
+let pt=null;const ip=e=>{const r=ink.getBoundingClientRect();return[(e.clientX-r.left)/r.width*1000,(e.clientY-r.top)/r.height*1490];};
 ink.onpointerdown=e=>{pt=ip(e);ink.setPointerCapture(e.pointerId);};
 ink.onpointermove=e=>{if(!pt)return;const q=ip(e);ig.lineCap='round';{ig.lineWidth=8/Z**.5;ig.strokeStyle='#1746a8';ig.beginPath();ig.moveTo(...pt);ig.lineTo(...q);ig.stroke();}pt=q;};
 ink.onpointerup=ink.onpointercancel=()=>{pt=null;};
@@ -724,7 +727,12 @@ function conduct(s,t,tau,lp,tp){
   const i=VP.findIndex(b=>b.t>t),v0=VP[i<0?VP.length-1:Math.max(0,i-1)],v1=i<0?null:VP[i],v=v1&&v1.t-t<.12?v1:v0;if(!v)return;const u=t-v.t+.12;
   if(v.pc){PACE.forEach(q=>trail(q,u/.28,10));if(u<.3)glow(X(.2),Y(.2,-1.0),46,1-u/.3);}
   else LOW.forEach((q,j)=>trail(q,(u-j*.07)/.24,10));}
-const slim=(b,f)=>{if(ex){f();return;}g.save();g.translate(500,1184);g.scale(.5,.5);g.translate(-500,-b);f();g.restore();};
+const PAD=150,HT=15,HB=1160;let liftU=0,liftY=1040,stripY=0,liftT=null;
+const liftK=()=>1+(Math.min(1,(liftY-24+M)/(HB-HT))-1)*liftU,liftO=()=>{const k=Math.min(1,(liftY-24+M)/(HB-HT));return((liftY-4-M)/2-k*(HB+HT)/2)*liftU;};
+const rawT=g0.setTransform.bind(g0);g0.setTransform=(a,b,c,d,e,f)=>{const k=liftK();rawT(a*k,b*k,c*k,d*k,e*k+500*(1-k),f*k+liftO()+PAD);};
+const later=[];const slim=(b,f,y=1040)=>{later.push([b,f,y]);};
+const slimNow=(b,f,y)=>{stripY=(ex?y:1184-(b-y)*.5)+M;g.save();rawT(1,0,0,1,0,PAD+M);slim0(b,f);g.restore();};
+const slim0=(b,f)=>{if(ex){f();return;}g.save();g.translate(500,1184);g.scale(.5,.5);g.translate(-500,-b);f();g.restore();};
 /* rhythm strip, shown only when asked for */
 function strip(s,t){
   const x0=40,w=920,y0=1040,h=128,gs=(x,q)=>Math.exp(-x*x/(2*q*q));
@@ -1015,7 +1023,7 @@ function multi(s,t,tau,ta,dt){
     g=g0;g.save();g.globalAlpha=sm(.35,.8,CAM);g.setTransform(k,0,0,k,FX*(1-S)+380.6*S,FY*(1-S)+363.75*S);g.drawImage(buf,0,0);m.heart(s,t,tau,ta);
     if(s.pace){const u=tau+.10;if(u<.42){PACE.forEach(q=>trail(q,u/.28,10));glow(X(.14),Y(.14,-.97),44,1-u/.42);}if(s.pace===2&&tp<.3)glow(...RAl.at(RAl.L),40,1-tp/.3);}
     g.restore();}
-  if(CAM>=1){if(m.ecg)slim(1168,()=>strip(s,t));else if(m.ao&&J>=1.98)slim(1170,()=>aoStrip(s,t));}}
+  if(CAM>=1){if(m.ecg)slim(1168,()=>strip(s,t));else if(m.ao&&J>=1.98)slim(1170,()=>aoStrip(s,t),1000);}}
 
 /* TEE, then a synchronized shock */
 const TP=curve([[500,40],[500,150],[499,250],[506,350],[517,470]].map(q=>at(...q))),TH=curve([[548,-20],[560,110],[592,240],[636,350],[662,432]].map(q=>at(...q)));
@@ -1097,7 +1105,7 @@ function proc(s,t,tau,ta,dt){
       if(s.proc==='cath'&&J>=2&&!s.xr){const[x,y]=cv.at(d),k=(t*.7)%1;g.strokeStyle='#14346b';g.lineWidth=5;g.globalAlpha=A*(1-k);g.beginPath();g.arc(x,y,14+34*k,0,7);g.stroke();}}
     g.restore();}
   if(XR>0&&cath)cine(s,t,tau,side,acc);
-  if(s.wave&&CAM>=1)slim(1170,()=>pstrip(s,t,acc));}
+  if(s.wave&&CAM>=1)slim(1170,()=>pstrip(s,t,acc),1000);}
 /* the beating heart behind each procedure */
 function base(s,t,tau,ta,q,dt){
   const k=PC[s.proc].k,K={x:KX,n:KN,b:KB,v:KV}[k],KK={n:KKN,b:KKB,v:KKV}[k],f=KK&&!s.af&&ta<.24&&tau+ta>.71?pick(KK,.24-ta):pick(K,tau),pump=tau<.42?Math.sin(Math.PI*tau/.42):0;
@@ -1198,7 +1206,15 @@ function pstrip(s,t,acc){
 
 let lastDt=0;
 function draw(){
-  g.clearRect(0,0,1000,1190);if(!ready(tale))return;
+  const fresh=liftT!==tale+ex;liftT=tale+ex;stripY=0;if(fresh)liftU=0;
+  g.save();draw1();g.restore();const w=stripY?1:0;if(stripY&&liftU===0)liftY=stripY;
+  if(w===liftU&&(!w||liftY===stripY))return;
+  if(fresh||!lastDt){liftU=w;if(stripY)liftY=stripY;const d=lastDt;lastDt=0;g.save();draw1();g.restore();lastDt=d;}
+  else{liftU+=Math.sign(w-liftU)*Math.min(Math.abs(w-liftU),lastDt/.45);if(stripY)liftY=stripY;}
+  labelsDraw();}
+function draw1(){
+  rawT(1,0,0,1,0,0);g.clearRect(0,0,1000,1490);g0.setTransform(1,0,0,1,0,0);if(!ready(tale))return;later.length=0;g.save();g.beginPath();g.rect(-200,0,1400,1190);g.clip();draw2();g=g0;g.restore();later.forEach(a=>slimNow(...a));}
+function draw2(){
   const s0=scene();if(s0.sc){SC[s0.sc](s0,T,T-T0,lastDt);return;}
   const s=s0,t=T,e=T-T0,dt=lastDt,base=s.base||'n',fast=s.ex;
   if(s.hb!=null)rhythm(s,t);
@@ -1256,13 +1272,13 @@ function draw(){
     brain(X(1.47),Y(1.47,2.36),paused?1:hurt);
     if(u>0&&u<1){const[x,y]=cv2.at(u*cv2.L);g.fillStyle='#fffaf2';g.beginPath();g.arc(x,y,21,0,7);g.fill();g.fillStyle=veg?'#a8702e':'#6d0f19';for(const[a,b,r]of[[0,0,12],[8,-5,8],[-7,6,8]]){g.beginPath();g.arc(x+a,y+b,r,0,7);g.fill();}}
     if(embAt!=null&&cyc>10){embAt=null;labelsDraw();}}
-  if(s.ecg)strip(s,t);
+  if(s.ecg)slim(1168,()=>strip(s,t));
   if(labels&&!s.lens){g.save();g.lineCap='round';for(const[,x,y,a,b]of s.l)if(a!=null)for(const[w,col]of[[8,'#fffaf2'],[3.5,'#2a1c1a']]){g.lineWidth=w;g.strokeStyle=col;g.beginPath();g.moveTo(X(x),Y(x,y));g.lineTo(X(a),Y(a,b));g.stroke();}g.restore();}
 }
 let last=0;
 function loop(n){const q=n/1000;lastDt=paused?0:Math.min(.05,q-last)*(slow?.35:1);last=q;if(!paused){T+=lastDt;draw();tick(lastDt);}requestAnimationFrame(loop);}
 const route=()=>{let h=location.hash.slice(1);const x=h.startsWith('explain-');if(x)h=h.slice(8);if(TALES[h]){tale=h;ex=x?1:0;reset();}show();};
-addEventListener('hashchange',route);const plRO=new ResizeObserver(place);plRO.observe(plate);route();preload();requestAnimationFrame(loop);
+addEventListener('hashchange',route);const plRO=new ResizeObserver(place);plRO.observe(plate);plRO.observe(plate.parentNode);route();preload();requestAnimationFrame(loop);
 
 }
 </script><script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.storage?.persist?.();</script></body></html>
