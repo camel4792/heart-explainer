@@ -215,6 +215,12 @@ main#main{padding-top:calc(env(safe-area-inset-top,0px) + 32px);padding-bottom:m
 }
 @container (max-height:430px){#shin{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){#shelf{transition:none}}
+
+/* iPhone home screen app: iOS drops its top blur when a solid, full-width bar is pinned to the top edge */
+@media (display-mode:standalone) and (max-width:999px) and (orientation:portrait){
+header{position:fixed;z-index:6;top:0;left:0;right:0;width:100%;box-sizing:border-box;margin:0;background-color:var(--bg);padding:calc(env(safe-area-inset-top,0px) + 6px) 14px 6px}
+main#main{padding-top:calc(env(safe-area-inset-top,0px) + 58px)}
+}
 </style></head><body>
 <main id="main">
 <header><nav id="tabs" aria-label="Condition"></nav><div class="seg" id="mode" role="group" aria-label="View"><button type="button" data-v="0">Patient<i> mode</i></button><button type="button" data-v="1">Physician<i> mode</i></button></div><button id="pick" type="button" aria-haspopup="dialog"><span id="pkn"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button></header>
