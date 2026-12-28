@@ -776,6 +776,10 @@ $('favb').onclick=()=>{const y=$('topics').scrollTop;favEd=!favEd;menuEx=-1;menu
 $('topics').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;if(favEd){favSet(v);const y=$('topics').scrollTop;menuEx=-1;menu();$('topics').scrollTop=y;$('topics').querySelector(`[data-v=${v}]`).focus({preventScroll:true});return;}shut();if(v!==tale){tale=v;reset();mark();show();}};
 $('shx').onclick=shut;sheet_.oncancel=e=>{e.preventDefault();shut();};
 let sy=null;sheet_.onclick=e=>{if(e.target===sheet_)shut();};
+/* at the very end of the list, one more swipe up puts the panel away */
+{const L=$('topics');let q=null;L.addEventListener('touchstart',e=>{q=e.touches.length===1&&L.scrollTop+L.clientHeight>=L.scrollHeight-2?{y:e.touches[0].clientY,x:e.touches[0].clientX,t:e.timeStamp,d:0}:null;},{passive:true});
+ L.addEventListener('touchmove',e=>{if(!q)return;const d=q.y-e.touches[0].clientY,x=Math.abs(q.x-e.touches[0].clientX);if(!q.on){if(e.touches.length>1||d<-4||x>12&&x>d){q=null;return;}if(d<6)return;q.on=1;sheet_.style.transition='none';}if(e.cancelable)e.preventDefault();q.d=d;sheet_.style.transform=`translateY(${-Math.max(0,d)}px)`;},{passive:false});
+ const end=e=>{if(!q)return;const{on,d,t}=q;q=null;if(!on)return;sheet_.style.transition='';if(e.type==='touchend'&&(d>70||d>24&&d/Math.max(1,e.timeStamp-t)>.4))shut();else sheet_.style.transform='';};L.addEventListener('touchend',end);L.addEventListener('touchcancel',end);}
 /* the panel hangs from the top: push it up by its handle or title row to put it away */
 for(const h of[$('hnd'),$('grab')]){let t0=0;h.onpointerdown=e=>{if(e.target.closest('button'))return;sy=e.clientY;t0=e.timeStamp;h.setPointerCapture(e.pointerId);sheet_.style.transition='none';};
  h.onpointermove=e=>{if(sy!=null)sheet_.style.transform=`translateY(${Math.min(0,e.clientY-sy)}px)`;};
