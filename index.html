@@ -240,6 +240,21 @@ main#main{padding-top:calc(env(safe-area-inset-top,0px) + 58px)}
 .band:not(:has(.tg)){padding-bottom:4px}
 
 @media(max-width:999px){#shelf{top:17%;align-items:flex-start;max-height:calc(83% - 6px);transform:translate(calc(100% - 44px),0)}#shelf.on{transform:none}#shin{max-height:none;align-self:stretch}#shh{height:68px}#shelf{pointer-events:none}#shh,#shelf.on #shin{pointer-events:auto}}
+
+/* wide screens: the picture fills its panel and keeps its true shape */
+#world canvas{top:-12.605%;bottom:auto;height:125.21%}
+@media(min-width:1000px){#main .box{display:grid;place-items:center;border-radius:20px;overflow:hidden;background:radial-gradient(90% 80% at 45% 42%,#fbf8f2,#ece4d6)}#main .plate{grid-area:1/1;overflow:visible;background:none;border-radius:0}}
+#grab{gap:8px}#shx{margin-left:0}#shi{margin-left:auto;width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%}
+#shi svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round}
+.edu{margin:22px 3px 4px;font-size:14px;color:var(--mut);display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;justify-content:space-between}
+.edu button{border:0;background:none;color:var(--acc);font-size:15px;font-weight:600;min-height:44px;padding:0 4px}
+#about{width:min(100% - 24px,600px);max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 32px);padding:0;border:0;border-radius:22px;background:var(--bg);color:var(--ink);overflow:hidden;box-shadow:0 12px 60px rgba(0,0,0,.35)}
+#about[open]{display:flex}#about::backdrop{background:rgba(20,14,12,.5)}
+#abs{overflow-y:auto;overscroll-behavior:contain;padding:14px 22px 24px;flex:1}
+.abt{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+#about h2{margin:0;font-size:25px;line-height:1.15}#about h3{margin:20px 0 3px;font-size:18px}#about p,#about li{margin:0 0 8px;font-size:17px;line-height:1.45}#about ol{margin:0;padding-left:24px}
+#abx{flex:none;width:46px;height:46px;padding:0;display:grid;place-items:center}#abx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.disc{background:light-dark(#fbf1da,#33291a);border-radius:16px;padding:14px 16px 8px}#about .disc h3{margin-top:0;font-size:19px}
 </style></head><body>
 <main id="main">
 <header><nav id="tabs" aria-label="Condition"></nav><div class="seg" id="mode" role="group" aria-label="View"><button type="button" data-v="0">Patient<i> mode</i></button><button type="button" data-v="1">Physician<i> mode</i></button></div><button id="pick" type="button" aria-haspopup="dialog"><span id="pkn"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></header>
@@ -249,7 +264,13 @@ main#main{padding-top:calc(env(safe-area-inset-top,0px) + 58px)}
 <div class="go"><button id="back" type="button">Back</button><button id="next" type="button">Next</button><span class="count" id="n"></span><span class="sm"><button id="lb" type="button">Hide labels</button><button id="pp" type="button">Pause</button></span></div></section>
 <section class="wide" id="panel" hidden></section>
 </main>
-<dialog id="sheet" tabindex="-1" aria-label="Choose a topic"><div class="shin"><div id="grab"><b id="shn">Topics</b><button id="favb" type="button" hidden>Done</button><button id="shx" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="topics"></div><div id="hnd" aria-hidden="true"><i></i></div></div></dialog>
+<dialog id="sheet" tabindex="-1" aria-label="Choose a topic"><div class="shin"><div id="grab"><b id="shn">Topics</b><button id="favb" type="button" hidden>Done</button><button id="shi" type="button" data-ab aria-label="About this app"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.2v.1"/></svg></button><button id="shx" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="topics"></div><div id="hnd" aria-hidden="true"><i></i></div></div></dialog>
+<dialog id="about" aria-labelledby="abh"><div id="abs"><div class="abt"><h2 id="abh">About Heartsplainer</h2><button id="abx" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<div class="disc"><h3>For patient education only</h3><p>This app does not give medical advice, and it can’t diagnose or treat you. The pictures are simplified and may not match your own heart.</p><p><b>Always talk with your doctor</b> before you make any decision about your health, including starting, stopping, or changing a medicine.</p><p>If you think you’re having an emergency, call 911.</p></div>
+<h3>What it’s for</h3><p>Animated pictures that help you and your care team talk about heart conditions, tests, and treatments.</p>
+<h3>Who made it</h3><p>Developed by Dr. Andrew Kamel with AI, using Claude by Anthropic.</p>
+<h3>Your privacy</h3><p>The app never asks for your name or health information. Your favorite topics are saved only on this device.</p>
+<h3>Put it on your iPhone home screen</h3><ol><li>Open this page in Safari.</li><li>Tap the <b>•••</b> button, then <b>Share</b>. Some iPhones show the Share button right away.</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Leave <b>Open as Web App</b> on if you see it, then tap <b>Add</b>.</li></ol></div></dialog>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -616,7 +637,8 @@ function menu(){if(menuEx===ex)return;menuEx=ex;
    bt=(k,q)=>`<button type="button" data-v="${k}"${favEd?` aria-pressed="${F.includes(k)}"`:k===tale?' aria-current="true"':''}>${nameOf(k)}${q?star(k):''}</button>`;
   $('topics').classList.toggle('ed',favEd);$('favb').hidden=!favEd;$('shx').hidden=favEd;$('shn').textContent=favEd?'Choose favorites':'Topics';
   $('topics').innerHTML=(favEd?'':`<div class="band"><h2 class="fh">Favorites<button type="button" data-fe="1" aria-label="${F.length?'Edit':'Add'} favorites">${F.length?'Edit':'Add'}</button></h2>${F.length?`<div class="tg fv">${F.map(k=>bt(k,1)).join('')}</div>`:''}</div>`)+GR.map(([n,a])=>`<h2>${n}</h2><div class="tg">${a.map(k=>bt(k,1)).join('')}</div>`).join('');
-  $('tabs').innerHTML='<button type="button" id="favd">Edit favorites</button>'+(F.length?`<h2>Favorites</h2>${F.map(k=>`<button type="button" data-v="${k}">${nameOf(k)}</button>`).join('')}`:'')+GR.map(([n,a])=>`<h2>${n}</h2>${a.map(k=>`<button type="button" data-v="${k}">${nameOf(k)}</button>`).join('')}`).join('');}
+  if(!favEd)$('topics').insertAdjacentHTML('beforeend','<p class="edu">For education only. Always talk with your doctor.<button type="button" data-ab>About this app</button></p>');
+  $('tabs').innerHTML='<button type="button" id="favd">Edit favorites</button><button type="button" data-ab>About this app</button>'+(F.length?`<h2>Favorites</h2>${F.map(k=>`<button type="button" data-v="${k}">${nameOf(k)}</button>`).join('')}`:'')+GR.map(([n,a])=>`<h2>${n}</h2>${a.map(k=>`<button type="button" data-v="${k}">${nameOf(k)}</button>`).join('')}`).join('');}
 {const g1=GRP.flatMap(q=>q[2]);Object.keys(TALES).forEach(k=>{if(!g1.includes(k))GRP[0][2].push(k);});}
 let favEd=false,FAV=[];try{const f=JSON.parse(localStorage.getItem('heartsplainer-fav')||'[]');if(Array.isArray(f))FAV=f.filter(k=>typeof k==='string'&&TALES0[k]);}catch(e){}
 const favSet=k=>{FAV=FAV.includes(k)?FAV.filter(q=>q!==k):[...FAV,k];try{localStorage.setItem('heartsplainer-fav',JSON.stringify(FAV));}catch(e){}};
@@ -829,7 +851,7 @@ $('tabs').onclick=e=>{const b=e.target.closest('button');if(b&&b.id==='favd'){op
 $('mode').onclick=e=>{const b=e.target.closest('button');if(b){ex=+b.dataset.v;if(!ex){pen=false;ink.className='';slow=false;}reset();mark();show();}};
 const step=d=>{if(isProc()){jump(ch+d);return;}const n=st+d;if(!ex&&n>=0&&n<TALES[tale][1].length){st=n;show();}};
 $('next').onclick=()=>step(1);$('back').onclick=()=>step(-1);
-addEventListener('keydown',e=>{if(e.target.matches?.('input,select'))return;if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);});
+addEventListener('keydown',e=>{if(e.target.matches?.('input,select')||document.querySelector('dialog[open]'))return;if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);});
 $('lb').onclick=()=>{labels=!labels;show(true);};$('pp').onclick=()=>{paused=!paused;show(true);};
 
 /* smooth curves through heart points */
@@ -1746,6 +1768,7 @@ function draw2(){
 let last=0;
 function loop(n){const q=n/1000;lastDt=paused?0:Math.min(.05,q-last)*(slow?.35:1);last=q;if(!paused){T+=lastDt;draw();tick(lastDt);}requestAnimationFrame(loop);}
 const route=()=>{let h=location.hash.slice(1);const x=h.startsWith('explain-');if(x)h=h.slice(8);if(TALES[h]){tale=h;ex=x?1:0;reset();}show();};
+{const ab=$('about');addEventListener('click',e=>{const b=e.target.closest?.('[data-ab]');if(b){e.stopPropagation();e.preventDefault();ab.showModal();ab.scrollTop=0;$('abs').scrollTop=0;}},true);$('abx').onclick=()=>ab.close();ab.onclick=e=>{if(e.target===ab)ab.close();};}
 addEventListener('hashchange',route);const plRO=new ResizeObserver(place);plRO.observe(plate);plRO.observe(plate.parentNode);route();preload();requestAnimationFrame(loop);
 
 }
