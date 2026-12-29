@@ -539,10 +539,10 @@ icd:['Defibrillator',[
  {h:'It can stop a dangerous rhythm',p:'If the heart starts to quiver, the ICD can give a shock within seconds. It can feel like a kick in the chest.',proc:'icd',acc:'l',j0:3,j1:5,loop:1},
  {h:'Living with an ICD',p:'If you get one shock and feel fine, call your care team. If you get more than one, or feel unwell, call 911. Ask about driving and your own risks.',proc:'icd',acc:'l',j0:3,j1:3}]],
 crt:['CRT device',[
- {h:'The two sides are out of step',p:'In some people with heart failure, the signal reaches one side of the heart late, so the squeeze is weaker.',proc:'crt',acc:'l',j0:0,j1:1},
+ {h:'The two sides are out of step',p:'In some people with heart failure, the signal reaches the left side late. The walls squeeze at different times, so less blood gets pumped.',proc:'crt',acc:'l',j0:0,j1:1},
  {h:'Leads go to both sides',p:'One goes to the right side. Another goes through a heart vein to reach the left side.',proc:'crt',acc:'l',j0:1,j1:3,loop:1},
  {h:'The device goes under the skin',p:'It’s placed near the collarbone, like a pacemaker. Some also work as a defibrillator.',proc:'crt',acc:'l',j0:3,j1:4,loop:1},
- {h:'Both sides beat together',p:'Small signals reach both sides at the same time. Many people feel better over weeks to months, but it doesn’t help everyone.',proc:'crt',acc:'l',j0:4,j1:5},
+ {h:'Both sides beat together',p:'Small signals reach both sides at the same time, so the walls squeeze together. Many people feel better over weeks to months, but it doesn’t help everyone.',proc:'crt',acc:'l',j0:4,j1:5},
  {h:'Healing and risks',p:'You may need to limit lifting and raising that arm for a few weeks. Risks include bleeding, infection, or a lead moving. Ask about your own risks.',proc:'crt',acc:'l',j0:4,j1:4}]],
 stress:['Stress test',[
  {h:'How does your heart handle work?',p:'Some problems only show up when the heart beats harder. A stress test looks for signs that it isn’t getting enough blood.',l:[],sc:'stress',sph:0,kind:'ett',meth:'ex'},
@@ -1245,7 +1245,7 @@ Object.assign(MU,{
   body(s,t){const u=Math.min(1,J);if(J>=2)pipe(pth([[690,402],[712,425],[700,458]]),1e3,7,sm(2.1,2.7,J),'#46525e','#c3cdd6');lead(BL2,J>=2?BL2.L:BL2.L*u,6);if(J<1){dotTip(BL2.at(BL2.L*u));port(BL2,t,1);}if(J>=2){const a=sm(2.1,2.8,J);g.save();g.globalAlpha*=a;can(694,476+30*(1-a),1.12);g.restore();}},
   heart(s,t){const d=RVj.L*Math.max(.12,Math.min(1,J-1)),sh=shockT==null?0:Math.max(0,1-(t-shockT)/.6),a=Math.max(0,d-190),b=Math.max(0,d-48);if(sh>0){const p=RVj.at((a+b)/2),w=g.createRadialGradient(...p,10,...p,430);w.addColorStop(0,`rgba(255,236,160,${.95*sh})`);w.addColorStop(1,'rgba(255,214,90,0)');g.fillStyle=w;g.beginPath();g.arc(...p,430,0,7);g.fill();}lead(RVj,d,10);if(b>20)coil(RVj,a,b);}},
  crt:{r:[4,3.8,4.6,3,4],cam:[1,1,1,0,1],k:'h',fix:1,ecg:1,
-  l:(q,h)=>!h?[['CRT device',...at(810,500)]]:J<1.02?[['Late signal',...at(850,860)],RV,LV]:J<2.02?[['RA lead',...at(405,440)],['RV lead',...at(545,905)]]:[['LV lead',...at(880,560)],['RV lead',...at(545,905)]],
+  l:(q,h)=>!h?[['CRT device',...at(810,500)]]:J<1.02?[['Late signal',...at(870,1105)],RV,LV]:J<2.02?[['RA lead',...at(405,440)],['RV lead',...at(545,905)]]:[['LV lead',...at(880,560)],['RV lead',...at(545,905)]],
   body(s,t){if(J>=3){pipe(pth([[690,402],[712,425],[700,458]]),1e3,7,sm(3.1,3.7,J),'#46525e','#c3cdd6');lead(BL2,BL2.L,8);const a=sm(3.1,3.8,J);g.save();g.globalAlpha*=a;can(694,476+30*(1-a),1.1);g.restore();}},
   heart(s,t,tau,ta){const v=.42-ta,q0=v>0?v:tau+.42,u=Math.max(0,Math.min(1,J-1)),w=Math.max(0,Math.min(1,J-2)),on=J>=4;
    TOP.forEach(q=>trail(q,q0/.26));
@@ -1630,6 +1630,15 @@ Object.assign(SC,{
   if(m==='g4'){clotB(630,470,9,.8);clotB(424,446,9,2.4);clotB(376,512,7,1.6);clotB(662,524,7,1.2);}g.restore();edges(1);
   card(610,36,364,176);tx(ex?'Mean PA pressure':'Lung artery pressure',636,84,31,'#6d5a51');const v={n:15,tx:32}[m]||46;tx(v+(ex?' mmHg':''),636,166,ex?58:74,v>20?'#b3121f':'#1c1a1a');
   if(m==='n'||m==='g1'||m==='tx')lens(664*S+ox,520*S+oy,true,(x,y,R)=>wallView(x,y,R,t,since('h',t,60/84),m==='n'?112:m==='tx'?140:172,1));}});
+/* CRT: each wall moves on its own clock. With LBBB the septum and right side go first and the outer left wall follows; paced, they go together */
+const WALLS=[[600,205,540,840,912],[640,215,545,850,918],[750,240,565,865,930],[875,320,580,855,912],[950,430,610,835,888],[1000,520,640,810,862],[1050,590,670,780,830],[1110,650,700,740,775],[1190,660,705,745,780]];
+const bump=(a,b,x)=>x<=a||x>=b?0:Math.sin(Math.PI*(x-a)/(b-a))**2;
+function wallPhase(tau,on){return on?{R:18*bump(.0,.46,tau),S:15*bump(.0,.48,tau),L:-40*bump(.0,.48,tau),r:[0,.22],l:[0,.22]}:{R:18*bump(.0,.42,tau),S:24*bump(.0,.32,tau)-20*bump(.32,.82,tau),L:9*bump(.04,.30,tau)-34*bump(.28,.84,tau),r:[0,.18],l:[.28,.55]};}
+function wallMove(tau,on){const W=wallPhase(tau,on),c=buf3.canvas;buf3.clearRect(0,0,1000,1190);buf3.drawImage(buf,0,0);g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.clearRect(0,600,1000,520);
+  for(let y=600,H=5;y<1120;y+=H){let i=0;while(i<WALLS.length-2&&WALLS[i+1][0]<=y)i++;const A=WALLS[i],B=WALLS[i+1],u=(y-A[0])/(B[0]-A[0]),v=j=>Math.round(A[j]+(B[j]-A[j])*u),e=sm(600,740,y)*(1-sm(1040,1118,y)),er=e*(1-sm(840,900,y));
+    const X0=[0,v(1),v(2),v(3),v(4),1000],D=[0,W.R*er,W.S*e,W.L*e*1.18,W.L*e,W.L*e];for(let k=0;k<5;k++){const a=X0[k],b=X0[k+1],p=a+D[k],q=b+D[k+1];if(b>a&&q>p)g.drawImage(c,a,y,b-a,H,p,y,q-p+.7,H);}}
+  const ar=(x,y,d,[a,b])=>{const u=(tau-a)/(b-a);if(u<=0||u>=1.25)return;g.globalAlpha=Math.min(1,u*5,(1.25-u)*4);g.lineCap=g.lineJoin='round';const x1=x+d*(16+26*Math.min(1,u)),x2=x1+d*52;for(const[w,c2]of[[21,'#fffaf2'],[11,'#14346b']]){g.lineWidth=w;g.strokeStyle=c2;g.beginPath();g.moveTo(x1,y);g.lineTo(x2,y);g.moveTo(x2-d*19,y-17);g.lineTo(x2,y);g.lineTo(x2-d*19,y+17);g.stroke();}};
+  ar(272,800,1,W.r);ar(592,955,1,W.r);ar(838,955,-1,W.l);g.restore();}
 function multi(s,t,tau,ta,dt){
   const m=MU[s.proc],goal=s.j1;if(m.fix&&(J<.02||!m.cam.includes(0)))CAM=1;if(J<2)runT=null;
   if(s.proc==='icd'){if(J<3.06){vf0=null;shockT=null;}else{if(vf0==null)vf0=paused&&!dt?t-9:t;if(J>4.14&&shockT==null){shockT=paused&&!dt?t-3:t;beats=beats.filter(b=>b<=t);beats.push(t+1.1);}}}
@@ -1647,7 +1656,8 @@ function multi(s,t,tau,ta,dt){
     const f=lp?(tp<.24&&tau>.54?pick(KKN,tp):pick(K,tau)):'nv'.includes(b)&&ta<.24&&tau+ta>.71?pick({n:KKN,v:KKV}[b],.24-ta):pick(K,tau);
     g=bg;g.globalAlpha=1;g.clearRect(0,0,1000,1190);if(s.proc==='icd'&&vf0!=null&&shockT==null){const q=(t*9)%4,i=[0,1,2,1][q|0],j=[1,2,1,0][q|0];mix(['n'+(5+i),'n'+(5+j),q%1]);}else mix(f);if(s.ec==='ep'&&s.proc==='ecmo'&&J>4){g.globalAlpha=sm(4,4.35,J);const v=ta<.24&&tau+ta>.71?pick(KKV,.24-ta):pick(KV,tau);buf2.clearRect(0,0,1000,1190);const g1=g,A1=g.globalAlpha;g=buf2;g.globalAlpha=1;mix(v);g=g1;g.globalAlpha=1-A1;const c2=buf3;c2.clearRect(0,0,1000,1190);c2.drawImage(buf,0,0);g.globalAlpha=1;g.clearRect(0,0,1000,1190);g.globalAlpha=1;g.drawImage(c2.canvas,0,0);g.globalAlpha=A1;g.drawImage(buf2.canvas,0,0);if(A1>=1){g.clearRect(0,0,1000,1190);g.drawImage(buf2.canvas,0,0);}g.globalAlpha=1;}
     if(lp){TOP.forEach(q=>trail(q,tp/.26));glow(X(-1),Y(-1,1.22),26+16*Math.max(0,1-Math.abs(tp-.04)*9),.9);}
-    g=g0;g.save();g.globalAlpha=sm(.35,.8,CAM);g.setTransform(k,0,0,k,FX*(1-S)+380.6*S,FY*(1-S)+363.75*S);g.drawImage(buf,0,0);m.heart(s,t,tau,ta);
+    const cr=s.proc==='crt';if(cr){m.heart(s,t,tau,ta);wallMove(tau,J>=4);}
+    g=g0;g.save();g.globalAlpha=sm(.35,.8,CAM);g.setTransform(k,0,0,k,FX*(1-S)+380.6*S,FY*(1-S)+363.75*S);g.drawImage(buf,0,0);if(!cr)m.heart(s,t,tau,ta);
     if(s.pace){const u=tau+.10;if(u<.42){PACE.forEach(q=>trail(q,u/.28,10));glow(X(.14),Y(.14,-.97),44,1-u/.42);}if(s.pace===2&&tp<.3)glow(...RAl.at(RAl.L),40,1-tp/.3);}
     g.restore();}
   if(CAM>=1){if(m.ecg)slim(1168,()=>strip(s,t));else if(m.ao&&J>=1.98)slim(1170,()=>aoStrip(s,t),1000);}}
